@@ -167,18 +167,17 @@ public class CatchLogService {
      * Map optional catch and weather fields onto CatchLog once added to the entity.
      */
     private void applyExtraFields(CatchLog catchLog, CatchLogRequest req, WeatherData weather) {
-        // Uncomment once these fields/setters are added to CatchLog.java:
-        // catchLog.setLengthIn(req.lengthIn != null ? req.lengthIn : 0.0);
-        // catchLog.setLureUsed(req.lureUsed);
-        // catchLog.setLatitude(req.latitude);
-        // catchLog.setLongitude(req.longitude);
-        // catchLog.setNotes(req.notes);
-        // if (weather != null) {
-        //     catchLog.setTemperatureF(weather.temperatureF);
-        //     catchLog.setBarometricPressure(weather.barometricPressure);
-        //     catchLog.setWindSpeedDir(weather.windSpeedDir);
-        //     catchLog.setHumiditySky(weather.humiditySky);
-        // }
+         catchLog.setLengthIn(req.lengthIn != null ? req.lengthIn : 0.0);
+         catchLog.setLureUsed(req.lureUsed);
+         catchLog.setLatitude(req.latitude);
+         catchLog.setLongitude(req.longitude);
+         catchLog.setNotes(req.notes);
+         if (weather != null) {
+             catchLog.setTemperatureF(weather.temperatureF);
+             catchLog.setBarometricPressure(weather.barometricPressure);
+             catchLog.setWindSpeedDir(weather.windSpeedDir);
+             catchLog.setHumiditySky(weather.humiditySky);
+         }
     }
 
     /**
