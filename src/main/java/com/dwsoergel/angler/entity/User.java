@@ -13,6 +13,9 @@ public class User {
     @GenericGenerator(name = "native", strategy = "native")
     private int id;
 
+    @Column(name = "cognito_sub", unique = true)
+    private String cognitoSub;
+
     @Column(name = "username", nullable = false, unique = true)
     private String username;
 
@@ -64,6 +67,14 @@ public class User {
 
     public void setId(int id) {
         this.id = id;
+    }
+
+    public String getCognitoSub() {
+        return cognitoSub;
+    }
+
+    public void setCognitoSub(String cognitoSub) {
+        this.cognitoSub = cognitoSub;
     }
 
     public String getUsername() {
