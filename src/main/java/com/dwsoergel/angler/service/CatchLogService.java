@@ -1,0 +1,200 @@
+package com.dwsoergel.angler.service;
+
+import com.dwsoergel.angler.entity.CatchLog;
+import com.dwsoergel.angler.entity.User;
+import com.dwsoergel.angler.persistence.GenericDao;
+import com.dwsoergel.angler.service.XweatherClient.WeatherData;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+
+import javax.ws.rs.*;
+import javax.ws.rs.core.MediaType;
+import javax.ws.rs.core.Response;
+import java.util.List;
+
+/**
+ * REST and application service for managing catch logs with Xweather synchronization.
+ */
+@Path("/catches")
+@Produces(MediaType.APPLICATION_JSON)
+@Consumes(MediaType.APPLICATION_JSON)
+public class CatchLogService {
+    private final Logger logger = LogManager.getLogger(this.getClass());
+    private final GenericDao<CatchLog> dao = new GenericDao<>(CatchLog.class);
+    private final GenericDao<User> userDao = new GenericDao<>(User.class);
+    private final XweatherClient weatherClient = new XweatherClient();
+
+    /**
+     * Request payload for creating or updating a catch log.
+     */
+    public static class CatchLogRequest {
+        public Integer userId;
+        public String species;
+        public Double weight;
+        public Double lengthIn;
+        public String lureUsed;
+        public Double latitude;
+        public Double longitude;
+        public String caughtAt;
+        public String notes;
+    }
+
+    /**
+     * Retrieve all catch logs.
+     *
+     * @return list of catch logs
+     */
+    @GET
+    public List<CatchLog> getAllCatchLogs() {
+        return dao.getAll();
+    }
+
+    /**
+     * Retrieve a catch log by ID.
+     *
+     * @param id the catch log ID
+     * @return HTTP response containing the catch log
+     */
+    @GET
+    @Path("/{id}")
+    public Response getCatchLogById(@PathParam("id") int id) {
+        CatchLog catchLog = dao.getById(id);
+
+        if (catchLog == null) {
+            return Response.status(Response.Status.NOT_FOUND).build();
+        }
+
+        return Response.ok(catchLog).build();
+    }
+
+    /**
+     * Create a new catch log and automatically attach Xweather conditions.
+     *
+     * @param req the catch log request payload
+     * @return HTTP response containing the newly created catch log
+     */
+    @POST
+    public Response createCatchLog(CatchLogRequest req) {
+        if (!isValidCatchRequest(req)) {
+            return Response.status(Response.Status.BAD_REQUEST).build();
+        }
+
+        User angler = userDao.getById(req.userId);
+        if (angler == null) {
+            return Response.status(Response.Status.NOT_FOUND).build();
+        }
+
+        WeatherData weather = fetchWeatherForCoordinates(req.latitude, req.longitude);
+
+        CatchLog catchLog = new CatchLog(req.species.trim(), req.weight, angler);
+        applyExtraFields(catchLog, req, weather);
+
+        int id = dao.insert(catchLog);
+        CatchLog created = dao.getById(id);
+        logger.info("Created catch log ID {} for user {}", id, angler.getUsername());
+
+        return Response.status(Response.Status.CREATED)
+                .entity(created != null ? created : catchLog)
+                .build();
+    }
+
+    /**
+     * Update an existing catch log.
+     *
+     * @param id  the catch log ID
+     * @param req the updated catch log payload
+     * @return HTTP response containing the updated catch log
+     */
+    @PUT
+    @Path("/{id}")
+    public Response updateCatchLog(@PathParam("id") int id, CatchLogRequest req) {
+        CatchLog existingCatch = dao.getById(id);
+
+        if (existingCatch == null) {
+            return Response.status(Response.Status.NOT_FOUND).build();
+        }
+
+        if (!isValidCatchRequest(req)) {
+            return Response.status(Response.Status.BAD_REQUEST).build();
+        }
+
+        WeatherData weather = fetchWeatherForCoordinates(req.latitude, req.longitude);
+
+        existingCatch.setSpecies(req.species.trim());
+        existingCatch.setWeight(req.weight);
+        applyExtraFields(existingCatch, req, weather);
+
+        dao.update(existingCatch);
+        CatchLog saved = dao.getById(id);
+        logger.info("Updated catch log ID {}", id);
+
+        return Response.ok(saved != null ? saved : existingCatch).build();
+    }
+
+    /**
+     * Delete an existing catch log.
+     *
+     * @param id the catch log ID
+     * @return HTTP response indicating deletion result
+     */
+    @DELETE
+    @Path("/{id}")
+    public Response deleteCatchLog(@PathParam("id") int id) {
+        CatchLog catchLog = dao.getById(id);
+
+        if (catchLog == null) {
+            return Response.status(Response.Status.NOT_FOUND).build();
+        }
+
+        dao.delete(catchLog);
+        logger.info("Deleted catch log ID {}", id);
+
+        return Response.noContent().build();
+    }
+
+    /**
+     * Fetch weather conditions from Xweather when coordinates are provided.
+     */
+    private WeatherData fetchWeatherForCoordinates(Double latitude, Double longitude) {
+        if (latitude == null || longitude == null) {
+            return null;
+        }
+        String coords = latitude + "," + longitude;
+        return weatherClient.getCurrentConditions(coords);
+    }
+
+    /**
+     * Map optional catch and weather fields onto CatchLog once added to the entity.
+     */
+    private void applyExtraFields(CatchLog catchLog, CatchLogRequest req, WeatherData weather) {
+        // Uncomment once these fields/setters are added to CatchLog.java:
+        // catchLog.setLengthIn(req.lengthIn != null ? req.lengthIn : 0.0);
+        // catchLog.setLureUsed(req.lureUsed);
+        // catchLog.setLatitude(req.latitude);
+        // catchLog.setLongitude(req.longitude);
+        // catchLog.setNotes(req.notes);
+        // if (weather != null) {
+        //     catchLog.setTemperatureF(weather.temperatureF);
+        //     catchLog.setBarometricPressure(weather.barometricPressure);
+        //     catchLog.setWindSpeedDir(weather.windSpeedDir);
+        //     catchLog.setHumiditySky(weather.humiditySky);
+        // }
+    }
+
+    /**
+     * Validate required catch log fields.
+     *
+     * @param req the incoming request payload
+     * @return true if valid
+     */
+    private boolean isValidCatchRequest(CatchLogRequest req) {
+        return req != null
+                && req.userId != null
+                && req.userId > 0
+                && req.species != null
+                && !req.species.isBlank()
+                && req.species.length() <= 255
+                && req.weight != null
+                && req.weight >= 0;
+    }
+}
