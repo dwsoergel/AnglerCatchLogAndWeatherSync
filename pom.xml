@@ -145,7 +145,7 @@
     </dependency>
   </dependencies>
   <build>
-    <finalName>userdisplayexercise</finalName>
+    <finalName>anglercatchlog</finalName>
     <pluginManagement>
       <plugins>
         <plugin>

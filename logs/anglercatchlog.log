@@ -2774,3 +2774,6 @@ java.sql.SQLException: Statement.executeUpdate() or Statement.executeLargeUpdate
 [DEBUG] 2026-12-08 21:58:13.025 [http-nio-8080-exec-66] HomeServlet - Rendering dashboard for user updateTackleUser with 2 catches (species='', lure='').
 [DEBUG] 2026-12-08 22:00:39.873 [http-nio-8080-exec-70] HomeServlet - Rendering dashboard for user updateTackleUser with 2 catches (species='', lure='').
 [DEBUG] 2026-12-08 22:00:46.695 [http-nio-8080-exec-74] HomeServlet - Rendering dashboard for user updateTackleUser with 2 catches (species='', lure='').
+[DEBUG] 2026-12-08 22:04:43.642 [main] GenericDaoTest - Inserted user ID: 1
+[DEBUG] 2026-12-08 22:04:43.826 [main] GenericDaoTest - Inserted user for getById with ID: 1
+[DEBUG] 2026-12-08 22:04:44.196 [main] GenericDaoTest - Retrieved 0 users.
