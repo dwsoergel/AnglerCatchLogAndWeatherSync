@@ -27,7 +27,7 @@
                     <p><strong>Weight:</strong> <c:out value="${catchLog.weight}"/> lbs</p>
                     <p><strong>Length:</strong> <c:out value="${catchLog.lengthIn}"/> in</p>
                     <p><strong>Lure / Tackle:</strong> <c:out value="${not empty catchLog.lureUsed ? catchLog.lureUsed : 'N/A'}"/></p>
-                    <p><strong>Date &amp; Time:</strong> <c:out value="${not empty catchLog.caughtAt ? catchLog.caughtAt : 'N/A'}"/></p>
+                    <p><strong>Date &amp; Time:</strong> <c:out value="${catchLog.formattedCaughtAt}"/></p>
                     <p><strong>Coordinates:</strong>
                         <c:choose>
                             <c:when test="${not empty catchLog.latitude and not empty catchLog.longitude}">

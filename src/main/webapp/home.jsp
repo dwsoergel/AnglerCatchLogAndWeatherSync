@@ -107,7 +107,7 @@
                     <c:otherwise>
                         <c:forEach var="c" items="${catches}">
                             <tr>
-                                <td><c:out value="${not empty c.caughtAt ? c.caughtAt : 'N/A'}"/></td>
+                                <td><c:out value="${catchLog.formattedCaughtAt}"/></td>
                                 <td class="fw-semibold"><c:out value="${c.species}"/></td>
                                 <td><c:out value="${c.weight}"/> lbs / <c:out value="${c.lengthIn}"/> in</td>
                                 <td><c:out value="${not empty c.lureUsed ? c.lureUsed : 'N/A'}"/></td>
