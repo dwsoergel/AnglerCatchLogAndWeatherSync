@@ -9,8 +9,10 @@ import javax.ws.rs.client.Client;
 import javax.ws.rs.client.ClientBuilder;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
+import java.io.InputStream;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+import java.util.Properties;
 
 /**
  * Client service for consuming the external Xweather Conditions API.
@@ -38,10 +40,10 @@ public class XweatherClient {
      * @return populated WeatherData object, or null if unavailable
      */
     public WeatherData getCurrentConditions(String locationQuery) {
-        String apiKey = System.getenv("XWEATHER_API_KEY");
+        String apiKey = resolveApiKey();
 
-        if (!isValidQuery(locationQuery, apiKey)) {
-            logger.warn("Missing location query or XWEATHER_API_KEY environment variable. apiKey present: {}", apiKey != null);
+        if (locationQuery == null || locationQuery.isBlank() || apiKey == null || apiKey.isBlank()) {
+            logger.warn("Missing locationQuery ('{}') or Xweather API key.", locationQuery);
             return null;
         }
 
@@ -57,8 +59,9 @@ public class XweatherClient {
                     .get();
 
             String jsonBody = response.readEntity(String.class);
+            logger.info("Xweather HTTP {} response: {}", response.getStatus(), jsonBody);
+
             if (response.getStatus() != Response.Status.OK.getStatusCode()) {
-                logger.warn("Xweather API returned HTTP {} for query {}: {}", response.getStatus(), locationQuery, jsonBody);
                 return null;
             }
 
@@ -69,6 +72,26 @@ public class XweatherClient {
         } finally {
             client.close();
         }
+    }
+
+    /**
+     * Resolve the Xweather API key from environment variables (AWS) or xweather.properties (local).
+     */
+    private String resolveApiKey() {
+        String envKey = System.getenv("XWEATHER_API_KEY");
+        if (envKey != null && !envKey.isBlank()) {
+            return envKey.trim();
+        }
+        try (InputStream input = getClass().getClassLoader().getResourceAsStream("xweather.properties")) {
+            if (input != null) {
+                Properties props = new Properties();
+                props.load(input);
+                return props.getProperty("xweather.api.key");
+            }
+        } catch (Exception ex) {
+            logger.error("Could not load xweather.properties", ex);
+        }
+        return null;
     }
 
     /**
@@ -113,13 +136,5 @@ public class XweatherClient {
             logger.error("Error parsing Xweather JSON payload", ex);
             return null;
         }
-    }
-
-    /**
-     * Validate location and API key before making an external request.
-     */
-    private boolean isValidQuery(String locationQuery, String apiKey) {
-        return locationQuery != null && !locationQuery.isBlank()
-                && apiKey != null && !apiKey.isBlank();
     }
 }
