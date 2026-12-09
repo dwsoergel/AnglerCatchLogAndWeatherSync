@@ -7,11 +7,14 @@ import org.apache.logging.log4j.Logger;
 
 import javax.ws.rs.client.Client;
 import javax.ws.rs.client.ClientBuilder;
+import javax.ws.rs.client.WebTarget;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import java.io.InputStream;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.Properties;
 
 /**
@@ -19,6 +22,7 @@ import java.util.Properties;
  */
 public class XweatherClient {
     private static final String BASE_URL = "https://data.api.xweather.com/conditions/";
+    private static final DateTimeFormatter XWEATHER_FOR_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss");
     private final Logger logger = LogManager.getLogger(this.getClass());
     private final ObjectMapper objectMapper = new ObjectMapper();
 
@@ -33,13 +37,23 @@ public class XweatherClient {
     }
 
     /**
-     * Fetch current weather conditions for a coordinate pair (e.g., "42.8350,-89.0676")
-     * or city/zip query.
+     * Fetch current weather conditions for a coordinate pair or city/zip query.
      *
      * @param locationQuery latitude,longitude or city/zip string
      * @return populated WeatherData object, or null if unavailable
      */
     public WeatherData getCurrentConditions(String locationQuery) {
+        return getConditionsForDateTime(locationQuery, null);
+    }
+
+    /**
+     * Fetch weather conditions for a location at a specific catch date/time.
+     *
+     * @param locationQuery latitude,longitude or city/zip string
+     * @param caughtAt      the catch timestamp (or null for current weather)
+     * @return populated WeatherData object, or null if unavailable
+     */
+    public WeatherData getConditionsForDateTime(String locationQuery, LocalDateTime caughtAt) {
         String apiKey = resolveApiKey();
 
         if (locationQuery == null || locationQuery.isBlank() || apiKey == null || !apiKey.contains("_")) {
@@ -57,13 +71,36 @@ public class XweatherClient {
 
         Client client = ClientBuilder.newClient();
         try {
-            Response response = client.target(targetUrl)
+            WeatherData data = executeRequest(client, targetUrl, clientId, clientSecret, caughtAt);
+
+            // If historical 'for' query is not permitted on the current API plan, fall back to current conditions
+            if (data == null && caughtAt != null) {
+                logger.info("Retrying Xweather conditions without historical 'for' parameter for {}", locationQuery);
+                data = executeRequest(client, targetUrl, clientId, clientSecret, null);
+            }
+
+            return data;
+        } finally {
+            client.close();
+        }
+    }
+
+    /**
+     * Execute a single HTTP GET request against Xweather Conditions.
+     */
+    private WeatherData executeRequest(Client client, String targetUrl, String clientId,
+                                       String clientSecret, LocalDateTime targetTime) {
+        try {
+            WebTarget target = client.target(targetUrl)
                     .queryParam("client_id", clientId)
                     .queryParam("client_secret", clientSecret)
-                    .queryParam("format", "json")
-                    .request(MediaType.APPLICATION_JSON)
-                    .get();
+                    .queryParam("format", "json");
 
+            if (targetTime != null) {
+                target = target.queryParam("for", targetTime.format(XWEATHER_FOR_FORMAT));
+            }
+
+            Response response = target.request(MediaType.APPLICATION_JSON).get();
             String jsonBody = response.readEntity(String.class);
             logger.info("Xweather HTTP {} response: {}", response.getStatus(), jsonBody);
 
@@ -73,10 +110,8 @@ public class XweatherClient {
 
             return parseWeatherResponse(jsonBody);
         } catch (Exception ex) {
-            logger.error("Failed to retrieve weather conditions from Xweather for {}", locationQuery, ex);
+            logger.error("Failed to retrieve weather conditions from Xweather at {}", targetUrl, ex);
             return null;
-        } finally {
-            client.close();
         }
     }
 

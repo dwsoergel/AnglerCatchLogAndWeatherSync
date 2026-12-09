@@ -86,10 +86,11 @@ public class CatchLogService {
             return Response.status(Response.Status.NOT_FOUND).build();
         }
 
-        WeatherData weather = fetchWeatherForCoordinates(req.latitude, req.longitude);
+        LocalDateTime parsedCaughtAt = parseCaughtAt(req.caughtAt);
+        WeatherData weather = fetchWeatherForCoordinates(req.latitude, req.longitude, parsedCaughtAt);
 
         CatchLog catchLog = new CatchLog(req.species.trim(), req.weight, angler);
-        applyExtraFields(catchLog, req, weather);
+        applyExtraFields(catchLog, req, parsedCaughtAt, weather);
 
         int id = dao.insert(catchLog);
         CatchLog created = dao.getById(id);
@@ -120,11 +121,12 @@ public class CatchLogService {
             return Response.status(Response.Status.BAD_REQUEST).build();
         }
 
-        WeatherData weather = fetchWeatherForCoordinates(req.latitude, req.longitude);
+        LocalDateTime parsedCaughtAt = parseCaughtAt(req.caughtAt);
+        WeatherData weather = fetchWeatherForCoordinates(req.latitude, req.longitude, parsedCaughtAt);
 
         existingCatch.setSpecies(req.species.trim());
         existingCatch.setWeight(req.weight);
-        applyExtraFields(existingCatch, req, weather);
+        applyExtraFields(existingCatch, req, parsedCaughtAt, weather);
 
         dao.update(existingCatch);
         CatchLog saved = dao.getById(id);
@@ -155,36 +157,39 @@ public class CatchLogService {
     }
 
     /**
-     * Fetch weather conditions from Xweather when coordinates are provided.
+     * Fetch weather conditions from Xweather for the given coordinates and catch timestamp.
      */
-    private WeatherData fetchWeatherForCoordinates(Double latitude, Double longitude) {
+    private WeatherData fetchWeatherForCoordinates(Double latitude, Double longitude, LocalDateTime caughtAt) {
         if (latitude == null || longitude == null) {
             return null;
         }
         String coords = latitude + "," + longitude;
-        return weatherClient.getCurrentConditions(coords);
+        return weatherClient.getConditionsForDateTime(coords, caughtAt);
+    }
+
+    /**
+     * Parse the HTML datetime-local string into a LocalDateTime, defaulting to now if blank/invalid.
+     */
+    private LocalDateTime parseCaughtAt(String caughtAtStr) {
+        if (caughtAtStr != null && !caughtAtStr.isBlank()) {
+            try {
+                return LocalDateTime.parse(caughtAtStr.trim());
+            } catch (DateTimeParseException ex) {
+                logger.warn("Could not parse caughtAt '{}', defaulting to current time.", caughtAtStr);
+            }
+        }
+        return LocalDateTime.now();
     }
 
     /**
      * Map optional catch and weather fields onto CatchLog.
      */
-    private void applyExtraFields(CatchLog catchLog, CatchLogRequest req, WeatherData weather) {
+    private void applyExtraFields(CatchLog catchLog, CatchLogRequest req, LocalDateTime parsedCaughtAt, WeatherData weather) {
         catchLog.setLengthIn(req.lengthIn != null ? req.lengthIn : 0.0);
         catchLog.setLureUsed(req.lureUsed != null && !req.lureUsed.isBlank() ? req.lureUsed.trim() : null);
         catchLog.setLatitude(req.latitude);
         catchLog.setLongitude(req.longitude);
-
-        if (req.caughtAt != null && !req.caughtAt.isBlank()) {
-            try {
-                catchLog.setCaughtAt(LocalDateTime.parse(req.caughtAt.trim()));
-            } catch (DateTimeParseException ex) {
-                logger.warn("Could not parse caughtAt '{}', defaulting to current time.", req.caughtAt);
-                catchLog.setCaughtAt(LocalDateTime.now());
-            }
-        } else {
-            catchLog.setCaughtAt(LocalDateTime.now());
-        }
-
+        catchLog.setCaughtAt(parsedCaughtAt);
         catchLog.setNotes(req.notes != null && !req.notes.isBlank() ? req.notes.trim() : null);
 
         if (weather != null) {
