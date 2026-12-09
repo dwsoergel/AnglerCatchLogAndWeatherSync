@@ -1,0 +1,66 @@
+package com.dwsoergel.angler.controller;
+
+import com.dwsoergel.angler.entity.CatchLog;
+import com.dwsoergel.angler.persistence.GenericDao;
+import com.dwsoergel.angler.service.CatchLogService;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+
+import javax.servlet.ServletException;
+import javax.servlet.annotation.WebServlet;
+import javax.servlet.http.HttpServlet;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+import java.io.IOException;
+
+/**
+ * Displays catch and weather details for a single CatchLog and handles deletion.
+ */
+@WebServlet("/catch-details")
+public class CatchDetailsServlet extends HttpServlet {
+    private final Logger logger = LogManager.getLogger(this.getClass());
+    private final GenericDao<CatchLog> catchDao = new GenericDao<>(CatchLog.class);
+    private final CatchLogService catchLogService = new CatchLogService();
+
+    @Override
+    protected void doGet(HttpServletRequest req, HttpServletResponse resp)
+            throws ServletException, IOException {
+        SessionUserHelper.getOrCreateSessionUser(req.getSession());
+        int id = parseId(req.getParameter("id"));
+
+        CatchLog catchLog = id > 0 ? catchDao.getById(id) : null;
+        if (catchLog == null) {
+            logger.warn("Catch log not found for ID {}", id);
+            resp.sendRedirect(req.getContextPath() + "/home");
+            return;
+        }
+
+        req.setAttribute("catchLog", catchLog);
+        req.getRequestDispatcher("/catchDetails.jsp").forward(req, resp);
+    }
+
+    @Override
+    protected void doPost(HttpServletRequest req, HttpServletResponse resp)
+            throws ServletException, IOException {
+        String action = req.getParameter("action");
+        int id = parseId(req.getParameter("id"));
+
+        if ("delete".equalsIgnoreCase(action) && id > 0) {
+            catchLogService.deleteCatchLog(id);
+            logger.info("Deleted catch log ID {} from details view", id);
+        }
+
+        resp.sendRedirect(req.getContextPath() + "/home");
+    }
+
+    private int parseId(String idParam) {
+        if (idParam == null || idParam.isBlank()) {
+            return -1;
+        }
+        try {
+            return Integer.parseInt(idParam.trim());
+        } catch (NumberFormatException ex) {
+            return -1;
+        }
+    }
+}

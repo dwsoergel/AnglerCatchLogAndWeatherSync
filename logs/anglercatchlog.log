@@ -2686,3 +2686,38 @@ java.sql.SQLException: Statement.executeUpdate() or Statement.executeLargeUpdate
 [DEBUG] 2026-12-07 01:57:59.836 [main] GenericDaoTest - Inserted user ID: 1
 [DEBUG] 2026-12-07 01:58:00.020 [main] GenericDaoTest - Inserted user for getById with ID: 1
 [DEBUG] 2026-12-07 01:58:00.547 [main] GenericDaoTest - Retrieved 0 users.
+[DEBUG] 2026-12-07 02:29:03.208 [main] GenericDaoTest - Inserted user ID: 1
+[DEBUG] 2026-12-07 02:29:03.434 [main] GenericDaoTest - Inserted user for getById with ID: 1
+[DEBUG] 2026-12-07 02:29:03.886 [main] GenericDaoTest - Retrieved 0 users.
+[DEBUG] 2026-12-07 02:30:12.376 [http-nio-8080-exec-7] HomeServlet - Rendering dashboard for user updateTackleUser with 0 catches.
+[WARN ] 2026-12-07 02:32:50.818 [http-nio-8080-exec-6] CatchDetailsServlet - Catch log not found for ID -1
+[DEBUG] 2026-12-07 02:32:50.853 [http-nio-8080-exec-5] HomeServlet - Rendering dashboard for user updateTackleUser with 0 catches.
+[WARN ] 2026-12-07 02:47:33.242 [http-nio-8080-exec-2] XweatherClient - Missing location query or Xweather API credentials.
+[INFO ] 2026-12-07 02:47:33.579 [http-nio-8080-exec-2] CatchLogService - Created catch log ID 1 for user updateTackleUser
+[DEBUG] 2026-12-07 02:47:34.006 [http-nio-8080-exec-6] HomeServlet - Rendering dashboard for user updateTackleUser with 1 catches.
+[INFO ] 2026-12-07 02:57:04.996 [http-nio-8080-exec-9] CatchLogService - Deleted catch log ID 1
+[INFO ] 2026-12-07 02:57:04.996 [http-nio-8080-exec-9] CatchDetailsServlet - Deleted catch log ID 1 from details view
+[DEBUG] 2026-12-07 02:57:05.023 [http-nio-8080-exec-1] HomeServlet - Rendering dashboard for user updateTackleUser with 0 catches.
+[WARN ] 2026-12-07 02:58:34.234 [http-nio-8080-exec-6] XweatherClient - Missing location query or Xweather API credentials.
+[INFO ] 2026-12-07 02:58:34.327 [http-nio-8080-exec-6] CatchLogService - Created catch log ID 2 for user updateTackleUser
+[DEBUG] 2026-12-07 02:58:34.376 [http-nio-8080-exec-5] HomeServlet - Rendering dashboard for user updateTackleUser with 1 catches.
+[DEBUG] 2026-12-07 02:59:14.129 [main] GenericDaoTest - Inserted user ID: 1
+[DEBUG] 2026-12-07 02:59:14.376 [main] GenericDaoTest - Inserted user for getById with ID: 1
+[DEBUG] 2026-12-07 02:59:14.987 [main] GenericDaoTest - Retrieved 0 users.
+[DEBUG] 2026-12-07 03:00:10.199 [http-nio-8080-exec-3] HomeServlet - Rendering dashboard for user updateTackleUser with 0 catches.
+[WARN ] 2026-12-07 03:02:27.272 [http-nio-8080-exec-13] XweatherClient - Missing location query or XWEATHER_API_KEY environment variable.
+[INFO ] 2026-12-07 03:02:27.559 [http-nio-8080-exec-13] CatchLogService - Created catch log ID 1 for user updateTackleUser
+[DEBUG] 2026-12-07 03:02:27.894 [http-nio-8080-exec-14] HomeServlet - Rendering dashboard for user updateTackleUser with 1 catches.
+[DEBUG] 2026-12-07 03:15:19.141 [http-nio-8080-exec-18] HomeServlet - Rendering dashboard for user updateTackleUser with 1 catches.
+[WARN ] 2026-12-07 03:15:48.739 [http-nio-8080-exec-14] XweatherClient - Missing location query or XWEATHER_API_KEY environment variable.
+[INFO ] 2026-12-07 03:15:48.830 [http-nio-8080-exec-14] CatchLogService - Created catch log ID 2 for user updateTackleUser
+[DEBUG] 2026-12-07 03:15:48.879 [http-nio-8080-exec-15] HomeServlet - Rendering dashboard for user updateTackleUser with 2 catches.
+[INFO ] 2026-12-07 03:15:57.229 [http-nio-8080-exec-16] CatchLogService - Deleted catch log ID 2
+[INFO ] 2026-12-07 03:15:57.229 [http-nio-8080-exec-16] CatchDetailsServlet - Deleted catch log ID 2 from details view
+[DEBUG] 2026-12-07 03:15:57.258 [http-nio-8080-exec-17] HomeServlet - Rendering dashboard for user updateTackleUser with 1 catches.
+[DEBUG] 2026-12-08 21:07:11.396 [main] GenericDaoTest - Inserted user ID: 1
+[DEBUG] 2026-12-08 21:07:11.610 [main] GenericDaoTest - Inserted user for getById with ID: 1
+[DEBUG] 2026-12-08 21:07:11.969 [main] GenericDaoTest - Retrieved 0 users.
+[DEBUG] 2026-12-08 21:09:23.210 [main] GenericDaoTest - Inserted user ID: 1
+[DEBUG] 2026-12-08 21:09:23.381 [main] GenericDaoTest - Inserted user for getById with ID: 1
+[DEBUG] 2026-12-08 21:09:23.711 [main] GenericDaoTest - Retrieved 0 users.

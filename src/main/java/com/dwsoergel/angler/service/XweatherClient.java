@@ -31,18 +31,17 @@ public class XweatherClient {
     }
 
     /**
-     * Fetch current weather conditions for a coordinate pair (e.g., "43.0731,-89.4012")
+     * Fetch current weather conditions for a coordinate pair (e.g., "42.8350,-89.0676")
      * or city/zip query.
      *
      * @param locationQuery latitude,longitude or city/zip string
      * @return populated WeatherData object, or null if unavailable
      */
     public WeatherData getCurrentConditions(String locationQuery) {
-        String clientId = System.getenv("XWEATHER_CLIENT_ID");
-        String clientSecret = System.getenv("XWEATHER_CLIENT_SECRET");
+        String apiKey = System.getenv("XWEATHER_API_KEY");
 
-        if (!isValidQuery(locationQuery, clientId, clientSecret)) {
-            logger.warn("Missing location query or Xweather API credentials.");
+        if (!isValidQuery(locationQuery, apiKey)) {
+            logger.warn("Missing location query or XWEATHER_API_KEY environment variable. apiKey present: {}", apiKey != null);
             return null;
         }
 
@@ -52,18 +51,17 @@ public class XweatherClient {
         Client client = ClientBuilder.newClient();
         try {
             Response response = client.target(targetUrl)
-                    .queryParam("client_id", clientId)
-                    .queryParam("client_secret", clientSecret)
+                    .queryParam("apikey", apiKey.trim())
                     .queryParam("format", "json")
                     .request(MediaType.APPLICATION_JSON)
                     .get();
 
+            String jsonBody = response.readEntity(String.class);
             if (response.getStatus() != Response.Status.OK.getStatusCode()) {
-                logger.warn("Xweather API returned HTTP {} for query: {}", response.getStatus(), locationQuery);
+                logger.warn("Xweather API returned HTTP {} for query {}: {}", response.getStatus(), locationQuery, jsonBody);
                 return null;
             }
 
-            String jsonBody = response.readEntity(String.class);
             return parseWeatherResponse(jsonBody);
         } catch (Exception ex) {
             logger.error("Failed to retrieve weather conditions from Xweather for {}", locationQuery, ex);
@@ -83,7 +81,7 @@ public class XweatherClient {
         try {
             JsonNode root = objectMapper.readTree(jsonBody);
             if (!root.path("success").asBoolean(false)) {
-                logger.warn("Xweather response indicated success=false");
+                logger.warn("Xweather response indicated success=false: {}", jsonBody);
                 return null;
             }
 
@@ -118,11 +116,10 @@ public class XweatherClient {
     }
 
     /**
-     * Validate location and API credentials before making an external request.
+     * Validate location and API key before making an external request.
      */
-    private boolean isValidQuery(String locationQuery, String clientId, String clientSecret) {
+    private boolean isValidQuery(String locationQuery, String apiKey) {
         return locationQuery != null && !locationQuery.isBlank()
-                && clientId != null && !clientId.isBlank()
-                && clientSecret != null && !clientSecret.isBlank();
+                && apiKey != null && !apiKey.isBlank();
     }
 }

@@ -178,6 +178,11 @@ public class CatchLogService {
              catchLog.setWindSpeedDir(weather.windSpeedDir);
              catchLog.setHumiditySky(weather.humiditySky);
          }
+        if (req.caughtAt != null && !req.caughtAt.isBlank()) {
+            catchLog.setCaughtAt(java.time.LocalDateTime.parse(req.caughtAt.trim()));
+        } else {
+            catchLog.setCaughtAt(java.time.LocalDateTime.now());
+        }
     }
 
     /**
