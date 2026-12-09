@@ -38,7 +38,11 @@ build/
 ### Mac OS ###
 .DS_Store
 
-### Hibernate ###
-.src/main/resources/hibernate.cfg.xml
+### Test Resources ###
+.src/test/resources/database.properties
 .src/test/resources/hibernate.cfg.xml
-.src/text/resources/database.properties
+
+### Main Resources ###
+.src/main/resources/hibernate.cfg.xml
+.src/main/resources/log4j2.properties
+.src/main/resources/xweather.properties

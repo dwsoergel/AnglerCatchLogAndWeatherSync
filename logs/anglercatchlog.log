@@ -2725,3 +2725,10 @@ java.sql.SQLException: Statement.executeUpdate() or Statement.executeLargeUpdate
 [WARN ] 2026-12-08 21:10:56.200 [http-nio-8080-exec-24] XweatherClient - Missing location query or XWEATHER_API_KEY environment variable. apiKey present: false
 [INFO ] 2026-12-08 21:10:56.402 [http-nio-8080-exec-24] CatchLogService - Created catch log ID 1 for user updateTackleUser
 [DEBUG] 2026-12-08 21:10:56.800 [http-nio-8080-exec-25] HomeServlet - Rendering dashboard for user updateTackleUser with 1 catches.
+[DEBUG] 2026-12-08 21:20:38.909 [main] GenericDaoTest - Inserted user ID: 1
+[DEBUG] 2026-12-08 21:20:39.073 [main] GenericDaoTest - Inserted user for getById with ID: 1
+[DEBUG] 2026-12-08 21:20:39.407 [main] GenericDaoTest - Retrieved 0 users.
+[DEBUG] 2026-12-08 21:21:13.533 [http-nio-8080-exec-35] HomeServlet - Rendering dashboard for user updateTackleUser with 0 catches.
+[WARN ] 2026-12-08 21:22:29.713 [http-nio-8080-exec-36] XweatherClient - Missing location query or XWEATHER_API_KEY environment variable. apiKey present: false
+[INFO ] 2026-12-08 21:22:29.924 [http-nio-8080-exec-36] CatchLogService - Created catch log ID 1 for user updateTackleUser
+[DEBUG] 2026-12-08 21:22:30.138 [http-nio-8080-exec-37] HomeServlet - Rendering dashboard for user updateTackleUser with 1 catches.
