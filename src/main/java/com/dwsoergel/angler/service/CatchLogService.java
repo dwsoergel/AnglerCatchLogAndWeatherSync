@@ -10,6 +10,8 @@ import org.apache.logging.log4j.Logger;
 import javax.ws.rs.*;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeParseException;
 import java.util.List;
 
 /**
@@ -164,24 +166,32 @@ public class CatchLogService {
     }
 
     /**
-     * Map optional catch and weather fields onto CatchLog once added to the entity.
+     * Map optional catch and weather fields onto CatchLog.
      */
     private void applyExtraFields(CatchLog catchLog, CatchLogRequest req, WeatherData weather) {
-         catchLog.setLengthIn(req.lengthIn != null ? req.lengthIn : 0.0);
-         catchLog.setLureUsed(req.lureUsed);
-         catchLog.setLatitude(req.latitude);
-         catchLog.setLongitude(req.longitude);
-         catchLog.setNotes(req.notes);
-         if (weather != null) {
-             catchLog.setTemperatureF(weather.temperatureF);
-             catchLog.setBarometricPressure(weather.barometricPressure);
-             catchLog.setWindSpeedDir(weather.windSpeedDir);
-             catchLog.setHumiditySky(weather.humiditySky);
-         }
+        catchLog.setLengthIn(req.lengthIn != null ? req.lengthIn : 0.0);
+        catchLog.setLureUsed(req.lureUsed != null && !req.lureUsed.isBlank() ? req.lureUsed.trim() : null);
+        catchLog.setLatitude(req.latitude);
+        catchLog.setLongitude(req.longitude);
+
         if (req.caughtAt != null && !req.caughtAt.isBlank()) {
-            catchLog.setCaughtAt(java.time.LocalDateTime.parse(req.caughtAt.trim()));
+            try {
+                catchLog.setCaughtAt(LocalDateTime.parse(req.caughtAt.trim()));
+            } catch (DateTimeParseException ex) {
+                logger.warn("Could not parse caughtAt '{}', defaulting to current time.", req.caughtAt);
+                catchLog.setCaughtAt(LocalDateTime.now());
+            }
         } else {
-            catchLog.setCaughtAt(java.time.LocalDateTime.now());
+            catchLog.setCaughtAt(LocalDateTime.now());
+        }
+
+        catchLog.setNotes(req.notes != null && !req.notes.isBlank() ? req.notes.trim() : null);
+
+        if (weather != null) {
+            catchLog.setTemperatureF(weather.temperatureF);
+            catchLog.setBarometricPressure(weather.barometricPressure);
+            catchLog.setWindSpeedDir(weather.windSpeedDir);
+            catchLog.setHumiditySky(weather.humiditySky);
         }
     }
 

@@ -42,18 +42,24 @@ public class XweatherClient {
     public WeatherData getCurrentConditions(String locationQuery) {
         String apiKey = resolveApiKey();
 
-        if (locationQuery == null || locationQuery.isBlank() || apiKey == null || apiKey.isBlank()) {
-            logger.warn("Missing locationQuery ('{}') or Xweather API key.", locationQuery);
+        if (locationQuery == null || locationQuery.isBlank() || apiKey == null || !apiKey.contains("_")) {
+            logger.warn("Missing locationQuery ('{}') or invalid Xweather API key format (expected clientId_clientSecret).", locationQuery);
             return null;
         }
 
-        String encodedLocation = URLEncoder.encode(locationQuery.trim(), StandardCharsets.UTF_8);
+        int separatorIndex = apiKey.indexOf('_');
+        String clientId = apiKey.substring(0, separatorIndex).trim();
+        String clientSecret = apiKey.substring(separatorIndex + 1).trim();
+
+        String encodedLocation = URLEncoder.encode(locationQuery.trim(), StandardCharsets.UTF_8)
+                .replace("+", "%20");
         String targetUrl = BASE_URL + encodedLocation;
 
         Client client = ClientBuilder.newClient();
         try {
             Response response = client.target(targetUrl)
-                    .queryParam("apikey", apiKey.trim())
+                    .queryParam("client_id", clientId)
+                    .queryParam("client_secret", clientSecret)
                     .queryParam("format", "json")
                     .request(MediaType.APPLICATION_JSON)
                     .get();

@@ -30,24 +30,26 @@ public class HomeServlet extends HttpServlet {
         User freshUser = userDao.getById(sessionUser.getId());
         List<CatchLog> allCatches = freshUser != null ? freshUser.getCatchLogs() : new ArrayList<>();
 
-        String selectedSpecies = req.getParameter("species");
-        String selectedLure = req.getParameter("lure");
+        String selectedSpecies = req.getParameter("species") != null ? req.getParameter("species").trim() : "";
+        String selectedLure = req.getParameter("lure") != null ? req.getParameter("lure").trim() : "";
 
         Set<String> speciesOptions = allCatches.stream()
                 .map(CatchLog::getSpecies)
                 .filter(s -> s != null && !s.isBlank())
+                .map(String::trim)
                 .collect(Collectors.toCollection(TreeSet::new));
 
         Set<String> lureOptions = allCatches.stream()
                 .map(CatchLog::getLureUsed)
                 .filter(l -> l != null && !l.isBlank())
+                .map(String::trim)
                 .collect(Collectors.toCollection(TreeSet::new));
 
         List<CatchLog> filteredCatches = allCatches.stream()
-                .filter(c -> selectedSpecies == null || selectedSpecies.isBlank()
-                        || selectedSpecies.equalsIgnoreCase(c.getSpecies()))
-                .filter(c -> selectedLure == null || selectedLure.isBlank()
-                        || selectedLure.equalsIgnoreCase(c.getLureUsed()))
+                .filter(c -> selectedSpecies.isEmpty()
+                        || (c.getSpecies() != null && selectedSpecies.equalsIgnoreCase(c.getSpecies().trim())))
+                .filter(c -> selectedLure.isEmpty()
+                        || (c.getLureUsed() != null && selectedLure.equalsIgnoreCase(c.getLureUsed().trim())))
                 .collect(Collectors.toList());
 
         CatchLog personalBest = allCatches.stream()
@@ -57,13 +59,15 @@ public class HomeServlet extends HttpServlet {
         String favoriteLure = allCatches.stream()
                 .map(CatchLog::getLureUsed)
                 .filter(l -> l != null && !l.isBlank())
+                .map(String::trim)
                 .collect(Collectors.groupingBy(l -> l, Collectors.counting()))
                 .entrySet().stream()
                 .max(Map.Entry.comparingByValue())
                 .map(Map.Entry::getKey)
                 .orElse("N/A");
 
-        logger.debug("Rendering dashboard for user {} with {} catches.", sessionUser.getUsername(), filteredCatches.size());
+        logger.debug("Rendering dashboard for user {} with {} catches (species='{}', lure='{}').",
+                sessionUser.getUsername(), filteredCatches.size(), selectedSpecies, selectedLure);
 
         req.setAttribute("angler", freshUser != null ? freshUser : sessionUser);
         req.setAttribute("catches", filteredCatches);

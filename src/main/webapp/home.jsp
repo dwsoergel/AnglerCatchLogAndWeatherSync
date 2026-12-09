@@ -57,7 +57,7 @@
                 <select id="species" name="species" class="form-select">
                     <option value="">All Species</option>
                     <c:forEach var="sp" items="${speciesOptions}">
-                        <option value="${sp}" ${sp == selectedSpecies ? 'selected' : ''}>
+                        <option value="<c:out value='${sp}'/>" ${sp eq selectedSpecies ? 'selected' : ''}>
                             <c:out value="${sp}"/>
                         </option>
                     </c:forEach>
@@ -68,7 +68,7 @@
                 <select id="lure" name="lure" class="form-select">
                     <option value="">All Lures</option>
                     <c:forEach var="lr" items="${lureOptions}">
-                        <option value="${lr}" ${lr == selectedLure ? 'selected' : ''}>
+                        <option value="<c:out value='${lr}'/>" ${lr eq selectedLure ? 'selected' : ''}>
                             <c:out value="${lr}"/>
                         </option>
                     </c:forEach>
@@ -107,7 +107,7 @@
                     <c:otherwise>
                         <c:forEach var="c" items="${catches}">
                             <tr>
-                                <td><c:out value="${catchLog.formattedCaughtAt}"/></td>
+                                <td><c:out value="${c.formattedCaughtAt}"/></td>
                                 <td class="fw-semibold"><c:out value="${c.species}"/></td>
                                 <td><c:out value="${c.weight}"/> lbs / <c:out value="${c.lengthIn}"/> in</td>
                                 <td><c:out value="${not empty c.lureUsed ? c.lureUsed : 'N/A'}"/></td>

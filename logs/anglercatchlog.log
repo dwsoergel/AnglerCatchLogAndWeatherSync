@@ -2732,3 +2732,27 @@ java.sql.SQLException: Statement.executeUpdate() or Statement.executeLargeUpdate
 [WARN ] 2026-12-08 21:22:29.713 [http-nio-8080-exec-36] XweatherClient - Missing location query or XWEATHER_API_KEY environment variable. apiKey present: false
 [INFO ] 2026-12-08 21:22:29.924 [http-nio-8080-exec-36] CatchLogService - Created catch log ID 1 for user updateTackleUser
 [DEBUG] 2026-12-08 21:22:30.138 [http-nio-8080-exec-37] HomeServlet - Rendering dashboard for user updateTackleUser with 1 catches.
+[DEBUG] 2026-12-08 21:36:52.013 [main] GenericDaoTest - Inserted user ID: 1
+[DEBUG] 2026-12-08 21:36:52.173 [main] GenericDaoTest - Inserted user for getById with ID: 1
+[DEBUG] 2026-12-08 21:36:52.577 [main] GenericDaoTest - Retrieved 0 users.
+[DEBUG] 2026-12-08 21:39:43.457 [http-nio-8080-exec-46] HomeServlet - Rendering dashboard for user updateTackleUser with 0 catches.
+[INFO ] 2026-12-08 21:40:34.314 [http-nio-8080-exec-46] XweatherClient - Xweather HTTP 401 response: {"success":false,"error":{"code":"invalid_client","description":"A valid \"client_id\" and \"client_secret\" were not provided."},"response":[]}
+[INFO ] 2026-12-08 21:40:34.510 [http-nio-8080-exec-46] CatchLogService - Created catch log ID 1 for user updateTackleUser
+[DEBUG] 2026-12-08 21:40:34.530 [http-nio-8080-exec-48] HomeServlet - Rendering dashboard for user updateTackleUser with 1 catches.
+[DEBUG] 2026-12-08 21:44:36.332 [main] GenericDaoTest - Inserted user ID: 1
+[DEBUG] 2026-12-08 21:44:36.483 [main] GenericDaoTest - Inserted user for getById with ID: 1
+[DEBUG] 2026-12-08 21:44:36.861 [main] GenericDaoTest - Retrieved 0 users.
+[DEBUG] 2026-12-08 21:45:06.922 [http-nio-8080-exec-54] HomeServlet - Rendering dashboard for user updateTackleUser with 0 catches.
+[DEBUG] 2026-12-08 21:45:10.813 [http-nio-8080-exec-55] HomeServlet - Rendering dashboard for user updateTackleUser with 0 catches.
+[INFO ] 2026-12-08 21:46:06.427 [http-nio-8080-exec-56] XweatherClient - Xweather HTTP 200 response: {"success":true,"error":null,"response":[{"loc":{"lat":42.835,"long":-89.0676},"place":{"name":"edgerton","state":"wi","country":"us"},"periods":[{"timestamp":1796787960,"dateTimeISO":"2026-12-08T21:46:00-06:00","tempC":0.82,"tempF":33.48,"feelslikeC":0.82,"feelslikeF":33.48,"wetBulbGlobeTempC":-0.08,"wetBulbGlobeTempF":31.86,"dewpointC":-0.96,"dewpointF":30.27,"humidity":88,"pressureMB":1020.1,"pressureIN":30.12,"windDir":"WSW","windDirDEG":240,"windSpeedKTS":0.97,"windSpeedKPH":1.8,"windSpeedMPH":1.12,"windSpeedMPS":0.5,"windGustKTS":5.83,"windGustKPH":10.8,"windGustMPH":6.71,"windGustMPS":3,"precipMM":0,"precipIN":0,"precipRateMM":0,"precipRateIN":0,"snowCM":0,"snowIN":0,"snowRateCM":0,"snowRateIN":0,"snowDepthCM":0,"snowDepthIN":0,"pop":0,"visibilityKM":16,"visibilityMI":9.942,"sky":5,"cloudsCoded":"CL","weather":"Clear","weatherCoded":"::CL","weatherPrimary":"Clear","weatherPrimaryCoded":"::CL","icon":"clearn.png","solradWM2":0,"uvi":0,"isDay":false,"spressureMB":989,"spressureIN":29.21,"altimeterMB":1018.4,"altimeterIN":30.07,"solrad":{"azimuthDEG":298.5313,"zenithDEG":147.652,"ghiWM2":0,"dniWM2":0,"dhiWM2":0,"version":"v2"}}],"profile":{"tz":"America\/Chicago","tzname":"CST","tzoffset":-21600,"isDST":false,"elevM":249,"elevFT":817}}]}
+[INFO ] 2026-12-08 21:46:06.695 [http-nio-8080-exec-56] CatchLogService - Created catch log ID 1 for user updateTackleUser
+[DEBUG] 2026-12-08 21:46:06.717 [http-nio-8080-exec-57] HomeServlet - Rendering dashboard for user updateTackleUser with 1 catches.
+[DEBUG] 2026-12-08 21:47:54.169 [http-nio-8080-exec-61] HomeServlet - Rendering dashboard for user updateTackleUser with 1 catches.
+[DEBUG] 2026-12-08 21:47:59.002 [http-nio-8080-exec-56] HomeServlet - Rendering dashboard for user updateTackleUser with 0 catches.
+[DEBUG] 2026-12-08 21:48:02.056 [http-nio-8080-exec-57] HomeServlet - Rendering dashboard for user updateTackleUser with 0 catches.
+[DEBUG] 2026-12-08 21:48:04.989 [http-nio-8080-exec-58] HomeServlet - Rendering dashboard for user updateTackleUser with 1 catches.
+[DEBUG] 2026-12-08 21:48:10.289 [http-nio-8080-exec-59] HomeServlet - Rendering dashboard for user updateTackleUser with 0 catches.
+[DEBUG] 2026-12-08 21:48:14.833 [http-nio-8080-exec-62] HomeServlet - Rendering dashboard for user updateTackleUser with 0 catches.
+[DEBUG] 2026-12-08 21:51:46.374 [main] GenericDaoTest - Inserted user ID: 1
+[DEBUG] 2026-12-08 21:51:46.547 [main] GenericDaoTest - Inserted user for getById with ID: 1
+[DEBUG] 2026-12-08 21:51:46.935 [main] GenericDaoTest - Retrieved 0 users.
