@@ -4,7 +4,7 @@
         "http://www.hibernate.org/dtd/hibernate-configuration-3.0.dtd">
 <hibernate-configuration>
     <session-factory>
-        <property name="connection.url">jdbc:mysql://localhost:3306/angler_catch_log</property>
+        <property name="connection.url">jdbc:mysql://anglercatchlog-database.creiiemyw939.us-east-2.rds.amazonaws.com:3306/angler_catch_log?allowPublicKeyRetrieval=true&amp;useSSL=false</property>
         <property name="connection.driver_class">com.mysql.cj.jdbc.Driver</property>
 
         <property name="connection.username">root</property>
