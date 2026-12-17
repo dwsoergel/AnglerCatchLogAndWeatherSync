@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project version="4">
   <component name="DataSourcePerFileMappings">
-    <file url="file://$PROJECT_DIR$/src/test/resources/cleandb.sql" value="43fa30a6-ccf7-44e9-93db-440c0126b849" />
+    <file url="file://$PROJECT_DIR$/src/test/resources/cleandb.sql" value="dd73b5bd-1f8e-4b6b-8672-5f9fd3ca5b2e" />
   </component>
 </project>

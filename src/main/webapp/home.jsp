@@ -14,7 +14,17 @@
         Angler Catch Log &amp; Weather Sync
     </a>
     <div class="d-flex align-items-center gap-3 text-white">
-        <span>Welcome, <c:out value="${angler.username}"/></span>
+        <c:choose>
+            <c:when test="${not empty sessionScope.userName}">
+                <span>Welcome, <c:out value="${sessionScope.userName}"/></span>
+            </c:when>
+            <c:when test="${not empty angler.username}">
+                <span>Welcome, <c:out value="${angler.username}"/></span>
+            </c:when>
+        </c:choose>
+        <c:if test="${empty sessionScope.user}">
+            <a href="${pageContext.request.contextPath}/login" class="btn btn-outline-light btn-sm">Log In</a>
+        </c:if>
         <a href="${pageContext.request.contextPath}/log-catch" class="btn btn-success btn-sm">+ Log New Catch</a>
     </div>
 </nav>
