@@ -11,7 +11,7 @@
     <maven.compiler.release>11</maven.compiler.release>
     <junit.version>4.12</junit.version>
     <javax.version>7.0</javax.version>
-    <mysql.version>8.0.33</mysql.version>
+    <mysql.version>8.0.16</mysql.version>
     <maven-compiler-plugin-version>3.8.1</maven-compiler-plugin-version>
     <jstl-version>1.2</jstl-version>
     <log4j-version>2.17.1</log4j-version>
