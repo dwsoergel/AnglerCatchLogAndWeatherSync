@@ -77,7 +77,7 @@ public class EditCatchServlet extends HttpServlet {
         catchLogService.updateCatchLog(catchId, updateReq);
 
         // Redirect back to dashboard or details page
-        resp.sendRedirect("catchDetails?id=" + catchId);
+        resp.sendRedirect("catch-details?id=" + catchId);
     }
 
     private Double parseDoubleOrNull(String value) {

@@ -64,7 +64,6 @@ public class HomeServlet extends HttpServlet {
         }
 
         CatchLog personalBest = filteredCatches.stream()
-                .filter(c -> c.getWeight() != null)
                 .max(Comparator.comparingDouble(CatchLog::getWeight))
                 .orElse(null);
 
