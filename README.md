@@ -27,9 +27,9 @@ patterns and optimize future fishing outings.
 * Security/Authentication
   * AWS Cognito (Managed Login / OAuth 2.0 Authorization Code Flow)
 * Database
-  * MySQL 8.x
+  * MySQL 8.0.16
 * ORM Framework
-  * Hibernate (check `pom.xml` for exact version)
+  * Hibernate 6.4.3.Final
 * Dependency Management
   * Apache Maven
 * Web Services consumed using Java
