@@ -15,6 +15,9 @@ import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.HttpSession;
 import java.io.IOException;
 
+/**
+ * The type Edit catch servlet.
+ */
 @WebServlet(urlPatterns = {"/editCatch"})
 public class EditCatchServlet extends HttpServlet {
     private final GenericDao<CatchLog> catchDao = new GenericDao<>(CatchLog.class);

@@ -12,12 +12,18 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/**
+ * The type Tackle dao test.
+ */
 class TackleDaoTest {
 
     private GenericDao<TackleItem> tackleDao;
     private GenericDao<User> userDao;
     private final Logger logger = LogManager.getLogger(this.getClass());
 
+    /**
+     * Sets up.
+     */
     @BeforeEach
     void setUp() {
         Database database = Database.getInstance();
@@ -26,12 +32,18 @@ class TackleDaoTest {
         userDao = new GenericDao<>(User.class);
     }
 
+    /**
+     * Gets all tackle success.
+     */
     @Test
     void getAllTackleSuccess() {
         List<TackleItem> tackleItems = tackleDao.getAll();
         assertNotNull(tackleItems);
     }
 
+    /**
+     * Gets tackle by id success.
+     */
     @Test
     void getTackleByIdSuccess() {
         User user = new User("tackleUser", "tackle@example.com");
@@ -45,6 +57,9 @@ class TackleDaoTest {
         assertEquals("Spinnerbait", retrieved.getItemName());
     }
 
+    /**
+     * Update tackle success.
+     */
     @Test
     void updateTackleSuccess() {
         User user = new User("updateTackleUser", "ut@example.com");
@@ -61,6 +76,9 @@ class TackleDaoTest {
         assertEquals("Football Jig", updated.getItemName());
     }
 
+    /**
+     * Delete tackle success.
+     */
     @Test
     void deleteTackleSuccess() {
         User user = new User("deleteTackleUser", "dt@example.com");

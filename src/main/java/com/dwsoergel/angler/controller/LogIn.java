@@ -9,6 +9,9 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.Properties;
 
+/**
+ * The type Log in.
+ */
 @WebServlet(urlPatterns = {"/login"})
 public class LogIn extends HttpServlet {
     @Override

@@ -17,6 +17,12 @@ public final class SessionUserHelper {
     private SessionUserHelper() {
     }
 
+    /**
+     * Gets or create session user.
+     *
+     * @param session the session
+     * @return the or create session user
+     */
     public static User getOrCreateSessionUser(HttpSession session) {
         Object existing = session.getAttribute("currentUser");
         if (existing instanceof User) {

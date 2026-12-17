@@ -12,12 +12,18 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/**
+ * The type Catch dao test.
+ */
 class CatchDaoTest {
 
     private GenericDao<CatchLog> catchDao;
     private GenericDao<User> userDao;
     private final Logger logger = LogManager.getLogger(this.getClass());
 
+    /**
+     * Sets up.
+     */
     @BeforeEach
     void setUp() {
         Database database = Database.getInstance();
@@ -26,12 +32,18 @@ class CatchDaoTest {
         userDao = new GenericDao<>(User.class);
     }
 
+    /**
+     * Gets all catches success.
+     */
     @Test
     void getAllCatchesSuccess() {
         List<CatchLog> catches = catchDao.getAll();
         assertNotNull(catches);
     }
 
+    /**
+     * Gets catch by id success.
+     */
     @Test
     void getCatchByIdSuccess() {
         User user = new User("catchUser", "catch@example.com");
@@ -45,6 +57,9 @@ class CatchDaoTest {
         assertEquals("Smallmouth Bass", retrieved.getSpecies());
     }
 
+    /**
+     * Update catch success.
+     */
     @Test
     void updateCatchSuccess() {
         User user = new User("updateCatchUser", "uc@example.com");
@@ -61,6 +76,9 @@ class CatchDaoTest {
         assertEquals("Yellow Perch", updated.getSpecies());
     }
 
+    /**
+     * Delete catch success.
+     */
     @Test
     void deleteCatchSuccess() {
         User user = new User("deleteCatchUser", "dc@example.com");

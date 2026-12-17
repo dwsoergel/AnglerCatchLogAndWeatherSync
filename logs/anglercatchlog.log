@@ -2984,3 +2984,12 @@ java.io.IOException: Server returned HTTP response code: 400 for URL: https://co
 [DEBUG] 2026-12-16 20:57:17.416 [http-nio-8080-exec-189] HomeServlet - Loaded 1 catches for user dsoergel
 [DEBUG] 2026-12-16 20:57:19.509 [http-nio-8080-exec-184] HomeServlet - Loaded 1 catches for user dsoergel
 [DEBUG] 2026-12-16 20:57:22.687 [http-nio-8080-exec-180] HomeServlet - Loaded 2 catches for user dsoergel
+[DEBUG] 2026-12-16 21:03:39.164 [main] GenericDaoTest - Inserted user ID: 1
+[DEBUG] 2026-12-16 21:03:39.346 [main] GenericDaoTest - Inserted user for getById with ID: 1
+[DEBUG] 2026-12-16 21:03:39.767 [main] GenericDaoTest - Retrieved 0 users.
+[DEBUG] 2026-12-16 21:13:27.266 [main] GenericDaoTest - Inserted user ID: 1
+[DEBUG] 2026-12-16 21:13:27.446 [main] GenericDaoTest - Inserted user for getById with ID: 1
+[DEBUG] 2026-12-16 21:13:27.826 [main] GenericDaoTest - Retrieved 0 users.
+[DEBUG] 2026-12-16 21:35:32.392 [main] GenericDaoTest - Inserted user ID: 1
+[DEBUG] 2026-12-16 21:35:32.796 [main] GenericDaoTest - Inserted user for getById with ID: 1
+[DEBUG] 2026-12-16 21:35:33.463 [main] GenericDaoTest - Retrieved 0 users.
