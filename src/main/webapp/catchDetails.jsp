@@ -69,15 +69,17 @@
     </div>
 
     <!-- Action Bar -->
-    <div class="mt-4 d-flex justify-content-between">
-        <a href="${pageContext.request.contextPath}/home" class="btn btn-secondary">Back to Dashboard</a>
-        <form action="${pageContext.request.contextPath}/catch-details" method="post"
-              onsubmit="return confirm('Delete this catch log?');">
-            <input type="hidden" name="action" value="delete">
-            <input type="hidden" name="id" value="${catchLog.id}">
-            <button type="submit" class="btn btn-danger">Delete Catch</button>
-        </form>
-    </div>
-</div>
+    <div class="mt-4 d-flex justify-content-between align-items-center">
+            <a href="${pageContext.request.contextPath}/home" class="btn btn-secondary">Back to Dashboard</a>
+            <div class="d-flex gap-2">
+                <a href="${pageContext.request.contextPath}/editCatch?id=${catchLog.id}" class="btn btn-primary">Edit Catch</a>
+                <form action="${pageContext.request.contextPath}/catch-details" method="post"
+                      onsubmit="return confirm('Delete this catch log?');">
+                    <input type="hidden" name="action" value="delete">
+                    <input type="hidden" name="id" value="${catchLog.id}">
+                    <button type="submit" class="btn btn-danger">Delete Catch</button>
+                </form>
+            </div>
+        </div>
 </body>
 </html>
