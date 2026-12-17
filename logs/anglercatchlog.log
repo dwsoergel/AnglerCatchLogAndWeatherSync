@@ -2815,3 +2815,11 @@ java.sql.SQLException: Statement.executeUpdate() or Statement.executeLargeUpdate
 [DEBUG] 2026-12-16 19:38:16.146 [main] GenericDaoTest - Inserted user ID: 1
 [DEBUG] 2026-12-16 19:38:16.323 [main] GenericDaoTest - Inserted user for getById with ID: 1
 [DEBUG] 2026-12-16 19:38:16.723 [main] GenericDaoTest - Retrieved 0 users.
+[DEBUG] 2026-12-16 19:47:54.136 [http-nio-8080-exec-106] HomeServlet - Rendering dashboard for user updateTackleUser with 0 catches (species='', lure='').
+[INFO ] 2026-12-16 19:48:48.410 [http-nio-8080-exec-111] XweatherClient - Xweather HTTP 200 response: {"success":false,"error":{"code":"invalid_location","description":"The requested location was not found."},"response":[]}
+[WARN ] 2026-12-16 19:48:48.537 [http-nio-8080-exec-111] XweatherClient - Xweather response indicated success=false: {"success":false,"error":{"code":"invalid_location","description":"The requested location was not found."},"response":[]}
+[INFO ] 2026-12-16 19:48:48.537 [http-nio-8080-exec-111] XweatherClient - Retrying Xweather conditions without historical 'for' parameter for 452.835,-89.0676
+[INFO ] 2026-12-16 19:48:48.613 [http-nio-8080-exec-111] XweatherClient - Xweather HTTP 200 response: {"success":false,"error":{"code":"invalid_location","description":"The requested location was not found."},"response":[]}
+[WARN ] 2026-12-16 19:48:48.613 [http-nio-8080-exec-111] XweatherClient - Xweather response indicated success=false: {"success":false,"error":{"code":"invalid_location","description":"The requested location was not found."},"response":[]}
+[INFO ] 2026-12-16 19:48:48.937 [http-nio-8080-exec-111] CatchLogService - Created catch log ID 1 for user updateTackleUser
+[DEBUG] 2026-12-16 19:48:48.996 [http-nio-8080-exec-112] HomeServlet - Rendering dashboard for user updateTackleUser with 1 catches (species='', lure='').
