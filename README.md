@@ -1,58 +1,53 @@
 # Dawson Soergel's Individual Project
 
 ## Problem Statement
-For decades, recreational anglers have relied on personal notebooks, 
-mental notes, or basic smartphone logs to track their successful fishing 
-trips and lure choices. While keeping track of what bait or lure caught 
-a specific species of fish is useful, experienced anglers know that 
-environmental conditions, such as barometric pressure trends, water clarity, 
-ambient temperature, and wind velocity are often the primary drivers of fish 
+For decades, recreational anglers have relied on personal notebooks,
+mental notes, or basic smartphone logs to track their successful fishing
+trips and lure choices. While keeping track of what bait or lure caught
+a specific species of fish is useful, experienced anglers know that
+environmental conditions, such as barometric pressure trends, water clarity,
+ambient temperature, and wind velocity are often the primary drivers of fish
 feeding behavior.
 
-Currently, anglers who want to analyze their catch history against atmospheric 
-data must manually look up past weather records or cross-reference separate 
-weather apps at the time of their catch. This process is time-consuming, prone 
-to missing data, and makes it difficult to spot subtle meteorological patterns 
+Currently, anglers who want to analyze their catch history against atmospheric
+data must manually look up past weather records or cross-reference separate
+weather apps at the time of their catch. This process is time-consuming, prone
+to missing data, and makes it difficult to spot subtle meteorological patterns
 over time.
 
-The Angler Catch Log & Weather Sync application solves this problem by 
-providing a centralized web platform where fishermen can quickly log details 
-about their catches. By integrating directly with a real-time meteorological 
-API, the application automatically fetches and attaches localized atmospheric 
-conditions to each catch entry, enabling anglers to recognize environmental 
+The Angler Catch Log & Weather Sync application solves this problem by
+providing a centralized web platform where fishermen can quickly log details
+about their catches. By integrating directly with a real-time meteorological
+API, the application automatically fetches and attaches localized atmospheric
+conditions to each catch entry, enabling anglers to recognize environmental
 patterns and optimize future fishing outings.
 
 ## Project Technologies/Techniques
 
 * Security/Authentication
-    * AWS Cognito
+  * AWS Cognito (Managed Login / OAuth 2.0 Authorization Code Flow)
 * Database
   * MySQL 8.x
 * ORM Framework
-  * Hibernate Version TBD
+  * Hibernate (check `pom.xml` for exact version)
 * Dependency Management
-  * Maven
+  * Apache Maven
 * Web Services consumed using Java
-  * TBD
+  * Xweather Conditions API (current & historical weather lookup via `XweatherClient`)
 * CSS
-  * Bootstrap
+  * Bootstrap 5.3.3
 * Data Validation
-  * Bootstrap Validator for front end
-  * Explore Hibernate Validator?
+  * HTML5 / Bootstrap front-end form validation
 * Logging
   * Log4J2
 * Hosting
+  * AWS Elastic Beanstalk (Tomcat 9 with Corretto 17, Amazon Linux 2023)
+  * AWS RDS (MySQL)
   * AWS Cognito
-  * AWS RDS
-  * AWS Elastic Beanstalk
-* Tech I'd like to explore as part of this work
-  * OpenWeatherMap Current Weather API
-  * Hibernate Validator
-  * Hibernate Search
-  * Project Lombok
 * Unit Testing
-  * JUnit tests to cover all testable logic
-* IDE: IntelliJ IDEA
+  * JUnit 5 (DAO & CRUD tests using `cleandb.sql`)
+* IDE
+  * IntelliJ IDEA
 
 ## Design
 
