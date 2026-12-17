@@ -1,13 +1,15 @@
 package com.dwsoergel.angler.testUtils;
 
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+
 import java.io.IOException;
 import java.util.Properties;
-
 
 /**
  * Provides a default method for loading a Properties object.
  *
- * @author Eric Knapp
+ * @author Dawson Soergel
  */
 public interface PropertiesLoader {
 
@@ -19,6 +21,7 @@ public interface PropertiesLoader {
      * instance if the properties could not be loaded
      */
     default Properties loadProperties(String propertiesFilePath) {
+        Logger logger = LogManager.getLogger(this.getClass());
         Properties properties = new Properties();
 
         try {
@@ -26,9 +29,9 @@ public interface PropertiesLoader {
                     this.getClass()
                             .getResourceAsStream(propertiesFilePath));
         } catch (IOException ioException) {
-            ioException.printStackTrace();
+            logger.error("Can't load the properties file: {}", propertiesFilePath, ioException);
         } catch (Exception exception) {
-            exception.printStackTrace();
+            logger.error("Problem loading properties file: {}", propertiesFilePath, exception);
         }
 
         return properties;
