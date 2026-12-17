@@ -2823,3 +2823,6 @@ java.sql.SQLException: Statement.executeUpdate() or Statement.executeLargeUpdate
 [WARN ] 2026-12-16 19:48:48.613 [http-nio-8080-exec-111] XweatherClient - Xweather response indicated success=false: {"success":false,"error":{"code":"invalid_location","description":"The requested location was not found."},"response":[]}
 [INFO ] 2026-12-16 19:48:48.937 [http-nio-8080-exec-111] CatchLogService - Created catch log ID 1 for user updateTackleUser
 [DEBUG] 2026-12-16 19:48:48.996 [http-nio-8080-exec-112] HomeServlet - Rendering dashboard for user updateTackleUser with 1 catches (species='', lure='').
+[DEBUG] 2026-12-16 20:14:30.230 [main] GenericDaoTest - Inserted user ID: 1
+[DEBUG] 2026-12-16 20:14:30.399 [main] GenericDaoTest - Inserted user for getById with ID: 1
+[DEBUG] 2026-12-16 20:14:30.823 [main] GenericDaoTest - Retrieved 0 users.
