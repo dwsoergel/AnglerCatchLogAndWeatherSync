@@ -39,11 +39,11 @@ build/
 .DS_Store
 
 ### Test Resources ###
-.src/test/resources/database.properties
-.src/test/resources/hibernate.cfg.xml
+src/test/resources/database.properties
+src/test/resources/hibernate.cfg.xml
 
 ### Main Resources ###
-.src/main/resources/hibernate.cfg.xml
-.src/main/resources/log4j2.properties
-.src/main/resources/xweather.properties
-.src/main/resources/cognito.properties
+src/main/resources/hibernate.cfg.xml
+src/main/resources/log4j2.properties
+src/main/resources/xweather.properties
+src/main/resources/cognito.properties

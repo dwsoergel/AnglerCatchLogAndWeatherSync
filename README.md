@@ -54,6 +54,10 @@ patterns and optimize future fishing outings.
 * [User Stories](DesignDocuments/userStories.md)
 * [Screen Design](DesignDocuments/Screens.md)
 
+## Demo Video
+
+* [Watch the completed application demo](https://youtu.be/upxkXjZytvw)
+
 ## Time Log
 
 * [Time Log](timeLog.md)
