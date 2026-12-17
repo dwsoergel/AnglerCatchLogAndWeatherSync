@@ -11,6 +11,7 @@ import javax.servlet.annotation.WebServlet;
 import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
+import javax.servlet.http.HttpSession;
 import javax.ws.rs.core.Response;
 import java.io.IOException;
 import java.time.LocalDateTime;
@@ -27,7 +28,12 @@ public class LogCatchServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
-        SessionUserHelper.getOrCreateSessionUser(req.getSession());
+        User currentUser = getLoggedInUser(req);
+        if (currentUser == null) {
+            resp.sendRedirect(req.getContextPath() + "/login");
+            return;
+        }
+
         String defaultDateTime = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm"));
         req.setAttribute("defaultDateTime", defaultDateTime);
         req.getRequestDispatcher("/logCatches.jsp").forward(req, resp);
@@ -36,7 +42,11 @@ public class LogCatchServlet extends HttpServlet {
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
-        User currentUser = SessionUserHelper.getOrCreateSessionUser(req.getSession());
+        User currentUser = getLoggedInUser(req);
+        if (currentUser == null) {
+            resp.sendRedirect(req.getContextPath() + "/login");
+            return;
+        }
 
         CatchLogRequest payload = new CatchLogRequest();
         payload.userId = currentUser.getId();
@@ -58,6 +68,11 @@ public class LogCatchServlet extends HttpServlet {
         }
 
         resp.sendRedirect(req.getContextPath() + "/home");
+    }
+
+    private User getLoggedInUser(HttpServletRequest req) {
+        HttpSession session = req.getSession(false);
+        return (session != null) ? (User) session.getAttribute("user") : null;
     }
 
     private Double parseDoubleOrNull(String value) {

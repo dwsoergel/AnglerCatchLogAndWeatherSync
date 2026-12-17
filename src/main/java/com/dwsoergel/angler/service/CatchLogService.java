@@ -12,6 +12,7 @@ import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeParseException;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -30,14 +31,41 @@ public class CatchLogService {
      * Request payload for creating or updating a catch log.
      */
     public static class CatchLogRequest {
+        /**
+         * The User id.
+         */
         public Integer userId;
+        /**
+         * The Species.
+         */
         public String species;
+        /**
+         * The Weight.
+         */
         public Double weight;
+        /**
+         * The Length in.
+         */
         public Double lengthIn;
+        /**
+         * The Lure used.
+         */
         public String lureUsed;
+        /**
+         * The Latitude.
+         */
         public Double latitude;
+        /**
+         * The Longitude.
+         */
         public Double longitude;
+        /**
+         * The Caught at.
+         */
         public String caughtAt;
+        /**
+         * The Notes.
+         */
         public String notes;
     }
 
@@ -198,6 +226,23 @@ public class CatchLogService {
             catchLog.setWindSpeedDir(weather.windSpeedDir);
             catchLog.setHumiditySky(weather.humiditySky);
         }
+    }
+
+    /**
+     * Gets catches for user.
+     *
+     * @param userId the user id
+     * @return the catches for user
+     */
+    public List<CatchLog> getCatchesForUser(int userId) {
+        List<CatchLog> allCatches = dao.getAll();
+        List<CatchLog> userCatches = new ArrayList<>();
+        for (CatchLog catchLog : allCatches) {
+            if (catchLog.getUser() != null && catchLog.getUser().getId() == userId) {
+                userCatches.add(catchLog);
+            }
+        }
+        return userCatches;
     }
 
     /**
