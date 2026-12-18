@@ -71,8 +71,8 @@ public class XweatherClient {
 
         Client client = ClientBuilder.newClient();
         try {
-            WeatherData data = executeRequest(client, targetUrl, clientId, clientSecret, caughtAt);
-            return data;
+            return executeRequest(client, targetUrl, clientId, clientSecret, caughtAt);
+
         } finally {
             client.close();
         }
