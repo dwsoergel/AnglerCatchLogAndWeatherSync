@@ -340,12 +340,14 @@ public class CatchLog {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         CatchLog catchLog = (CatchLog) o;
-        return Double.compare(catchLog.weight, weight) == 0 &&
-                Objects.equals(species, catchLog.species);
+        if (id == 0 || catchLog.id == 0) {
+            return false;
+        }
+        return id == catchLog.id;
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(species, weight);
+        return id != 0 ? Objects.hash(id) : getClass().hashCode();
     }
 }
