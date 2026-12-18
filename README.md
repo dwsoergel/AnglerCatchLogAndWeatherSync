@@ -27,21 +27,26 @@ patterns and optimize future fishing outings.
 * Security/Authentication
   * AWS Cognito (Managed Login / OAuth 2.0 Authorization Code Flow)
 * Database
-  * MySQL 8.0.16
+  * MySQL 8.0.16 (Amazon RDS)
 * ORM Framework
   * Hibernate 6.4.3.Final
 * Dependency Management
   * Apache Maven
 * Web Services consumed using Java
   * Xweather Conditions API (current & historical weather lookup via `XweatherClient`)
-* CSS
-  * Bootstrap 5.3.3
+  * Jersey (JAX-RS Client)
+  * Jackson (JSON parsing/mapping)
+* Front End
+  * JSP (JavaServer Pages)
+  * JSTL (JavaServer Pages Standard Tag Library)
+  * Bootstrap 5.3.3 (CSS)
 * Data Validation
   * HTML5 / Bootstrap front-end form validation
 * Logging
   * Log4J2
 * Hosting
   * AWS Elastic Beanstalk (Tomcat 9 with Corretto 17, Amazon Linux 2023)
+  * AWS CloudFront (HTTPS termination & reverse proxy)
   * AWS RDS (MySQL)
   * AWS Cognito
 * Unit Testing
