@@ -1,5 +1,6 @@
 package com.dwsoergel.angler.service;
 
+import com.dwsoergel.angler.util.PropertiesLoader;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.apache.logging.log4j.LogManager;
@@ -10,7 +11,6 @@ import javax.ws.rs.client.ClientBuilder;
 import javax.ws.rs.client.WebTarget;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
-import java.io.InputStream;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
@@ -22,8 +22,10 @@ import java.util.Properties;
  */
 public class XweatherClient {
     private static final String BASE_URL = "https://data.api.xweather.com/conditions/";
+    private static final String XWEATHER_PROPERTIES_PATH = "/xweather.properties";
     private static final DateTimeFormatter XWEATHER_FOR_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss");
-    private final Logger logger = LogManager.getLogger(this.getClass());
+    private static final Logger logger = LogManager.getLogger(XweatherClient.class);
+    private static final String API_KEY = resolveApiKeyAtStartup();
     private final ObjectMapper objectMapper = new ObjectMapper();
 
     /**
@@ -54,16 +56,14 @@ public class XweatherClient {
      * @return populated WeatherData object, or null if unavailable
      */
     public WeatherData getConditionsForDateTime(String locationQuery, LocalDateTime caughtAt) {
-        String apiKey = resolveApiKey();
-
-        if (locationQuery == null || locationQuery.isBlank() || apiKey == null || !apiKey.contains("_")) {
+        if (locationQuery == null || locationQuery.isBlank() || API_KEY == null || !API_KEY.contains("_")) {
             logger.warn("Missing locationQuery ('{}') or invalid Xweather API key format (expected clientId_clientSecret).", locationQuery);
             return null;
         }
 
-        int separatorIndex = apiKey.indexOf('_');
-        String clientId = apiKey.substring(0, separatorIndex).trim();
-        String clientSecret = apiKey.substring(separatorIndex + 1).trim();
+        int separatorIndex = API_KEY.indexOf('_');
+        String clientId = API_KEY.substring(0, separatorIndex).trim();
+        String clientSecret = API_KEY.substring(separatorIndex + 1).trim();
 
         String encodedLocation = URLEncoder.encode(locationQuery.trim(), StandardCharsets.UTF_8)
                 .replace("+", "%20");
@@ -109,21 +109,23 @@ public class XweatherClient {
     }
 
     /**
-     * Resolve the Xweather API key from environment variables (AWS) or xweather.properties (local).
+     * Resolve the Xweather API key once at startup from environment variables or xweather.properties.
      */
-    private String resolveApiKey() {
+    private static String resolveApiKeyAtStartup() {
         String envKey = System.getenv("XWEATHER_API_KEY");
         if (envKey != null && !envKey.isBlank()) {
             return envKey.trim();
         }
-        try (InputStream input = getClass().getClassLoader().getResourceAsStream("xweather.properties")) {
-            if (input != null) {
-                Properties props = new Properties();
-                props.load(input);
-                return props.getProperty("xweather.api.key");
+
+        PropertiesLoader loader = new PropertiesLoader() {};
+        try {
+            Properties props = loader.loadProperties(XWEATHER_PROPERTIES_PATH);
+            String propKey = props.getProperty("xweather.api.key");
+            if (propKey != null && !propKey.isBlank()) {
+                return propKey.trim();
             }
         } catch (Exception ex) {
-            logger.error("Could not load xweather.properties", ex);
+            logger.warn("Could not load {} at startup", XWEATHER_PROPERTIES_PATH, ex);
         }
         return null;
     }
