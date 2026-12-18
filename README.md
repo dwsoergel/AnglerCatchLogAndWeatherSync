@@ -34,6 +34,7 @@ patterns and optimize future fishing outings.
   * Apache Maven
 * Web Services consumed using Java
   * Xweather Conditions API (current & historical weather lookup via `XweatherClient`)
+      * Weather data [Powered by Vaisala Xweather](https://www.xweather.com/).
   * Jersey (JAX-RS Client)
   * Jackson (JSON parsing/mapping)
 * Front End
