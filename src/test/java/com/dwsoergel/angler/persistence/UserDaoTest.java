@@ -16,70 +16,58 @@ import static org.junit.jupiter.api.Assertions.*;
 class UserDaoTest {
 
     private GenericDao<User> userDao;
+    private GenericDao<CatchLog> catchLogDao;
+    private GenericDao<TackleItem> tackleDao;
     private final Logger logger = LogManager.getLogger(this.getClass());
 
     /**
-     * Sets up DAOs before each test execution.
+     * Resets the database with cleandb.sql and initializes DAOs before each test.
      */
     @BeforeEach
     void setUp() {
         Database database = Database.getInstance();
         database.runSQL("cleandb.sql");
         userDao = new GenericDao<>(User.class);
+        catchLogDao = new GenericDao<>(CatchLog.class);
+        tackleDao = new GenericDao<>(TackleItem.class);
     }
 
     /**
-     * Verifies that all users can be retrieved from the database successfully.
+     * Verifies that all seeded users are retrieved from the database.
      */
     @Test
     void getAllUsersSuccess() {
-        // Retrieve list of all users from the database
         List<User> users = userDao.getAll();
-        logger.debug("Retrieved " + users.size() + " users.");
+        logger.debug("Retrieved {} users.", users.size());
 
-        // Assert that the result list is not null
-        assertNotNull(users);
+        assertEquals(2, users.size());
     }
 
     /**
-     * Verifies that a specific user can be retrieved accurately by their unique ID.
+     * Verifies that a seeded user can be retrieved accurately by their unique ID.
      */
     @Test
     void getByIdSuccess() {
-        // Insert a user first so we know an ID exists in the database
-        User user = new User("getByIdTest", "getbyid@example.com");
-        int id = userDao.insert(user);
-        logger.debug("Inserted user for getById with ID: " + id);
+        User retrievedUser = userDao.getById(1);
 
-        // Fetch the user by ID
-        User retrievedUser = userDao.getById(id);
-
-        // Assertions to verify correct data retrieval
         assertNotNull(retrievedUser);
-        assertEquals("getByIdTest", retrievedUser.getUsername());
-        assertEquals("getbyid@example.com", retrievedUser.getEmail());
-
-        // Clean up after by deleting the test user
-        userDao.delete(retrievedUser);
+        assertEquals("angler1", retrievedUser.getUsername());
+        assertEquals("angler1@example.com", retrievedUser.getEmail());
     }
 
     /**
-     * Verifies that user details can be updated and saved back to the database successfully.
+     * Verifies that an existing seeded user's details can be updated and persisted.
      */
     @Test
     void updateUserSuccess() {
-        // Insert a test user
-        User user = new User("updateTest", "update@example.com");
-        int id = userDao.insert(user);
+        User retrieved = userDao.getById(1);
+        assertNotNull(retrieved);
 
-        // Retrieve the user, modify a field (email), and execute update
-        User retrieved = userDao.getById(id);
-        retrieved.setEmail("newemail@example.com");
+        retrieved.setEmail("updated@example.com");
         userDao.update(retrieved);
 
-        // Retrieve again and verify the change persisted
-        User updated = userDao.getById(id);
-        assertEquals("newemail@example.com", updated.getEmail());
+        User updated = userDao.getById(1);
+        assertEquals("updated@example.com", updated.getEmail());
     }
 
     /**
@@ -88,27 +76,21 @@ class UserDaoTest {
      */
     @Test
     void insertUserWithRelationshipsSuccess() {
-        // Create user
         User user = new User("bassmaster99", "bass@example.com");
-
-        // Create child objects and link them using helper methods or direct assignment
         CatchLog catchLog = new CatchLog("Largemouth Bass", 4.5, user);
         TackleItem tackleItem = new TackleItem("Senko Worm", "Soft Plastic", user);
 
         user.getCatchLogs().add(catchLog);
         user.getTackleItems().add(tackleItem);
 
-        // Insert parent (CascadeType.ALL will insert the child logs/tackle automatically!)
         int insertedId = userDao.insert(user);
-        logger.debug("Inserted user ID: " + insertedId);
+        logger.debug("Inserted user ID: {}", insertedId);
         assertTrue(insertedId > 0);
 
-        // Retrieve and verify
         User retrievedUser = userDao.getById(insertedId);
         assertNotNull(retrievedUser);
         assertEquals("bassmaster99", retrievedUser.getUsername());
 
-        // Verify One-to-Many relationships loaded correctly
         assertFalse(retrievedUser.getCatchLogs().isEmpty());
         assertEquals("Largemouth Bass", retrievedUser.getCatchLogs().get(0).getSpecies());
 
@@ -117,20 +99,49 @@ class UserDaoTest {
     }
 
     /**
-     * Verifies that a user record can be deleted from the database successfully.
+     * Verifies that deleting a seeded user removes the user and cascades to their catches and tackle.
      */
     @Test
     void deleteUserSuccess() {
-        // Insert a user to ensure something exists to delete
-        User user = new User("deleteTest", "delete@example.com");
-        int id = userDao.insert(user);
-
-        User retrieved = userDao.getById(id);
+        User retrieved = userDao.getById(1);
         assertNotNull(retrieved);
 
-        // Delete the user record
         userDao.delete(retrieved);
-        // Assert that fetching the deleted ID now returns null
-        assertNull(userDao.getById(id));
+
+        assertNull(userDao.getById(1));
+        assertNull(catchLogDao.getById(1));
+        assertNull(tackleDao.getById(1));
+    }
+
+    /**
+     * Verifies that deleting a tackle item removes only that item
+     * and leaves the parent user and their catch logs intact.
+     */
+    @Test
+    void deleteTackleItemKeepsUserSuccess() {
+        TackleItem tackle = tackleDao.getById(1);
+        assertNotNull(tackle);
+
+        tackleDao.delete(tackle);
+
+        assertNull(tackleDao.getById(1));
+        assertNotNull(userDao.getById(1));
+        assertNotNull(catchLogDao.getById(1));
+    }
+
+    /**
+     * Verifies that deleting a catch log removes only that catch log
+     * and leaves the parent user and their tackle items intact.
+     */
+    @Test
+    void deleteCatchLogKeepsUserSuccess() {
+        CatchLog catchLog = catchLogDao.getById(1);
+        assertNotNull(catchLog);
+
+        catchLogDao.delete(catchLog);
+
+        assertNull(catchLogDao.getById(1));
+        assertNotNull(userDao.getById(1));
+        assertNotNull(tackleDao.getById(1));
     }
 }

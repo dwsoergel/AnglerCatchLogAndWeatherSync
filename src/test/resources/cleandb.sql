@@ -36,3 +36,14 @@ CREATE TABLE catch_logs (
                             humidity_sky VARCHAR(100),
                             FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
+
+-- Seed test data
+INSERT INTO users (id, cognito_sub, username, email) VALUES
+                                                         (1, 'sub-test-1', 'angler1', 'angler1@example.com'),
+                                                         (2, 'sub-test-2', 'angler2', 'angler2@example.com');
+
+INSERT INTO tackle_items (id, item_name, lure_type, user_id) VALUES
+    (1, 'Wacky Worm', 'Soft Plastic', 1);
+
+INSERT INTO catch_logs (id, user_id, species, weight, length_in, lure_used) VALUES
+    (1, 1, 'Largemouth Bass', 3.5, 18.0, 'Wacky Worm');
