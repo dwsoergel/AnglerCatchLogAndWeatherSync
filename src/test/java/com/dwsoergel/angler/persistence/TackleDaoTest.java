@@ -91,4 +91,24 @@ class TackleDaoTest {
         tackleDao.delete(retrieved);
         assertNull(tackleDao.getById(id));
     }
+
+    /**
+     * Verifies that querying by an exact lure type returns matching tackle items.
+     */
+    @Test
+    void getTackleByPropertyEqualSuccess() {
+        List<TackleItem> tackleItems = tackleDao.getByPropertyEqual("lureType", "Soft Plastic");
+        assertEquals(1, tackleItems.size());
+        assertEquals("Wacky Worm", tackleItems.get(0).getItemName());
+    }
+
+    /**
+     * Verifies that querying by a partial item name returns matching tackle items.
+     */
+    @Test
+    void getTackleByPropertyLikeSuccess() {
+        List<TackleItem> tackleItems = tackleDao.getByPropertyLike("itemName", "Worm");
+        assertEquals(1, tackleItems.size());
+        assertEquals("Wacky Worm", tackleItems.get(0).getItemName());
+    }
 }

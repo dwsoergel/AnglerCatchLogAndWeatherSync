@@ -144,4 +144,23 @@ class UserDaoTest {
         assertNotNull(userDao.getById(1));
         assertNotNull(tackleDao.getById(1));
     }
+
+    /**
+     * Verifies that querying by an exact username locates the seeded user record.
+     */
+    @Test
+    void getUserByPropertyEqualSuccess() {
+        List<User> users = userDao.getByPropertyEqual("username", "angler1");
+        assertEquals(1, users.size());
+        assertEquals("angler1@example.com", users.get(0).getEmail());
+    }
+
+    /**
+     * Verifies that querying by a partial email pattern returns all matching seeded users.
+     */
+    @Test
+    void getUserByPropertyLikeSuccess() {
+        List<User> users = userDao.getByPropertyLike("email", "example.com");
+        assertEquals(2, users.size());
+    }
 }

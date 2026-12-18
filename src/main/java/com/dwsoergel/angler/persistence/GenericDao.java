@@ -67,6 +67,47 @@ public class GenericDao<T> {
     }
 
     /**
+     * Gets entities by an exact property match.
+     *
+     * @param propertyName the entity field name
+     * @param value        the exact value to match
+     * @return matching entities
+     */
+    public List<T> getByPropertyEqual(String propertyName, Object value) {
+        Session session = getSession();
+        CriteriaBuilder builder = session.getCriteriaBuilder();
+        CriteriaQuery<T> query = builder.createQuery(type);
+        Root<T> root = query.from(type);
+        query.select(root).where(builder.equal(root.get(propertyName), value));
+        List<T> list = session.createQuery(query).getResultList();
+        session.close();
+        return list;
+    }
+
+    /**
+     * Gets entities by a case-insensitive SQL LIKE match on a string property.
+     *
+     * @param propertyName the entity field name
+     * @param value        the substring to search for
+     * @return matching entities
+     */
+    public List<T> getByPropertyLike(String propertyName, String value) {
+        Session session = getSession();
+        CriteriaBuilder builder = session.getCriteriaBuilder();
+        CriteriaQuery<T> query = builder.createQuery(type);
+        Root<T> root = query.from(type);
+        query.select(root).where(
+                builder.like(
+                        builder.lower(root.get(propertyName)),
+                        "%" + value.toLowerCase() + "%"
+                )
+        );
+        List<T> list = session.createQuery(query).getResultList();
+        session.close();
+        return list;
+    }
+
+    /**
      * Updates an entity.
      *
      * @param entity the entity

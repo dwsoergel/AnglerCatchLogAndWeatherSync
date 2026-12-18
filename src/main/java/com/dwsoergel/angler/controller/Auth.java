@@ -245,15 +245,13 @@ public class Auth extends HttpServlet implements PropertiesLoader {
     }
 
     /**
-     * Looks up an existing User by username using the existing GenericDao.getAll() method.
+     * Looks up an existing User by username using GenericDao property query.
      */
     private User findUserByUsername(String username) {
-        List<User> allUsers = userDao.getAll();
-        for (User u : allUsers) {
-            if (username.equals(u.getUsername())) {
-                return u;
-            }
+        if (username == null || username.isBlank()) {
+            return null;
         }
-        return null;
+        List<User> matches = userDao.getByPropertyEqual("username", username);
+        return matches.isEmpty() ? null : matches.get(0);
     }
 }

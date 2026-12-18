@@ -229,20 +229,17 @@ public class CatchLogService {
     }
 
     /**
-     * Gets catches for user.
+     * Gets catches for user using a Hibernate property query instead of loading all catches.
      *
      * @param userId the user id
      * @return the catches for user
      */
     public List<CatchLog> getCatchesForUser(int userId) {
-        List<CatchLog> allCatches = dao.getAll();
-        List<CatchLog> userCatches = new ArrayList<>();
-        for (CatchLog catchLog : allCatches) {
-            if (catchLog.getUser() != null && catchLog.getUser().getId() == userId) {
-                userCatches.add(catchLog);
-            }
+        User angler = userDao.getById(userId);
+        if (angler == null) {
+            return List.of();
         }
-        return userCatches;
+        return dao.getByPropertyEqual("user", angler);
     }
 
     /**

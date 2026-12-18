@@ -91,4 +91,27 @@ class CatchDaoTest {
         catchDao.delete(retrieved);
         assertNull(catchDao.getById(id));
     }
+
+    /**
+     * Verifies that querying by exact user returns catch logs belonging to that angler.
+     */
+    @Test
+    void getCatchByPropertyEqualSuccess() {
+        User user = userDao.getById(1);
+        assertNotNull(user);
+
+        List<CatchLog> catches = catchDao.getByPropertyEqual("user", user);
+        assertEquals(1, catches.size());
+        assertEquals("Largemouth Bass", catches.get(0).getSpecies());
+    }
+
+    /**
+     * Verifies that querying by a partial species name finds matching catch logs case-insensitively.
+     */
+    @Test
+    void getCatchByPropertyLikeSuccess() {
+        List<CatchLog> catches = catchDao.getByPropertyLike("species", "Bass");
+        assertEquals(1, catches.size());
+        assertEquals("Largemouth Bass", catches.get(0).getSpecies());
+    }
 }
