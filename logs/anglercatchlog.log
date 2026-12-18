@@ -3022,3 +3022,15 @@ java.io.IOException: Server returned HTTP response code: 400 for URL: https://co
 [DEBUG] 2026-12-18 02:27:01.158 [main] UserDaoTest - Retrieved 2 users.
 [DEBUG] 2026-12-18 02:27:14.218 [main] UserDaoTest - Inserted user ID: 3
 [DEBUG] 2026-12-18 02:27:15.193 [main] UserDaoTest - Retrieved 2 users.
+[DEBUG] 2026-12-18 02:28:59.189 [main] UserDaoTest - Inserted user ID: 3
+[DEBUG] 2026-12-18 02:28:59.976 [main] UserDaoTest - Retrieved 2 users.
+[DEBUG] 2026-12-18 02:29:31.929 [main] UserDaoTest - Inserted user ID: 3
+[DEBUG] 2026-12-18 02:29:32.761 [main] UserDaoTest - Retrieved 2 users.
+[DEBUG] 2026-12-18 02:30:21.303 [main] UserDaoTest - Inserted user ID: 3
+[DEBUG] 2026-12-18 02:30:22.085 [main] UserDaoTest - Retrieved 2 users.
+[DEBUG] 2026-12-18 02:31:52.537 [main] UserDaoTest - Inserted user ID: 3
+[DEBUG] 2026-12-18 02:31:53.440 [main] UserDaoTest - Retrieved 2 users.
+[DEBUG] 2026-12-18 02:32:32.735 [main] UserDaoTest - Inserted user ID: 3
+[DEBUG] 2026-12-18 02:32:33.726 [main] UserDaoTest - Retrieved 2 users.
+[DEBUG] 2026-12-18 02:37:33.503 [main] UserDaoTest - Inserted user ID: 3
+[DEBUG] 2026-12-18 02:37:34.430 [main] UserDaoTest - Retrieved 2 users.
