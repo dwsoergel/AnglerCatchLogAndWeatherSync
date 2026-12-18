@@ -3,28 +3,12 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Edit Catch - Angler Catch Log &amp; Weather Sync</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <c:set var="pageTitle" value="Edit Catch - Angler Catch Log & Weather Sync" scope="request"/>
+    <c:import url="/WEB-INF/includes/head.jsp"/>
 </head>
 <body class="bg-light">
-<nav class="navbar navbar-dark bg-dark px-4 mb-4">
-    <a class="navbar-brand fw-bold" href="${pageContext.request.contextPath}/home">
-        Angler Catch Log &amp; Weather Sync
-    </a>
-    <div class="d-flex align-items-center gap-3 text-white">
-        <c:choose>
-            <c:when test="${not empty sessionScope.userName}">
-                <span>Welcome, <c:out value="${sessionScope.userName}"/></span>
-            </c:when>
-            <c:when test="${not empty angler.username}">
-                <span>Welcome, <c:out value="${angler.username}"/></span>
-            </c:when>
-        </c:choose>
-        <a href="${pageContext.request.contextPath}/home" class="btn btn-outline-light btn-sm">Dashboard</a>
-    </div>
-</nav>
+<c:set var="showUserGreeting" value="${true}" scope="request"/>
+<c:import url="/WEB-INF/includes/navbar.jsp"/>
 
 <div class="container pb-5" style="max-width: 760px;">
     <div class="card shadow-sm p-4">
@@ -95,5 +79,7 @@
         </form>
     </div>
 </div>
+
+<c:import url="/WEB-INF/includes/footer.jsp"/>
 </body>
 </html>
