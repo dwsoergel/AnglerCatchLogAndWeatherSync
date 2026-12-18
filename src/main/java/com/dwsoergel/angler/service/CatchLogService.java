@@ -104,8 +104,11 @@ public class CatchLogService {
      */
     @POST
     public Response createCatchLog(CatchLogRequest req) {
-        if (!isValidCatchRequest(req)) {
-            return Response.status(Response.Status.BAD_REQUEST).build();
+        String validationError = validateCatchRequest(req);
+        if (validationError != null) {
+            return Response.status(Response.Status.BAD_REQUEST)
+                    .entity(validationError)
+                    .build();
         }
 
         User angler = userDao.getById(req.userId);
@@ -148,8 +151,11 @@ public class CatchLogService {
             return Response.status(Response.Status.NOT_FOUND).build();
         }
 
-        if (!isValidCatchRequest(req)) {
-            return Response.status(Response.Status.BAD_REQUEST).build();
+        String validationError = validateCatchRequest(req);
+        if (validationError != null) {
+            return Response.status(Response.Status.BAD_REQUEST)
+                    .entity(validationError)
+                    .build();
         }
 
         LocalDateTime parsedCaughtAt = resolveCaughtAt(req.caughtAt);
@@ -268,19 +274,45 @@ public class CatchLogService {
     }
 
     /**
-     * Validate required catch log fields.
+     * Validates required fields, numeric bounds, and coordinate ranges for a catch log request.
      *
      * @param req the incoming request payload
-     * @return true if valid
+     * @return a validation error message if invalid, or null if the request is valid
      */
-    private boolean isValidCatchRequest(CatchLogRequest req) {
-        return req != null
-                && req.userId != null
-                && req.userId > 0
-                && req.species != null
-                && !req.species.isBlank()
-                && req.species.length() <= 255
-                && req.weight != null
-                && req.weight >= 0;
+    private String validateCatchRequest(CatchLogRequest req) {
+        if (req == null) {
+            return "Request body is required.";
+        }
+        if (req.userId == null || req.userId <= 0) {
+            return "A valid userId greater than 0 is required.";
+        }
+        if (req.species == null || req.species.isBlank()) {
+            return "Species is required.";
+        }
+        if (req.species.trim().length() > 255) {
+            return "Species must be 255 characters or fewer.";
+        }
+        if (req.weight == null || !Double.isFinite(req.weight) || req.weight < 0) {
+            return "Weight must be a valid number greater than or equal to 0.";
+        }
+        if (req.lengthIn != null && (!Double.isFinite(req.lengthIn) || req.lengthIn < 0)) {
+            return "Length must be a valid number greater than or equal to 0.";
+        }
+
+        boolean hasLat = req.latitude != null;
+        boolean hasLon = req.longitude != null;
+        if (hasLat != hasLon) {
+            return "Both latitude and longitude must be provided together.";
+        }
+        if (hasLat) {
+            if (!Double.isFinite(req.latitude) || req.latitude < -90 || req.latitude > 90) {
+                return "Latitude must be between -90 and 90.";
+            }
+            if (!Double.isFinite(req.longitude) || req.longitude < -180 || req.longitude > 180) {
+                return "Longitude must be between -180 and 180.";
+            }
+        }
+
+        return null;
     }
 }
