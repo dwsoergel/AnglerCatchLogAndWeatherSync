@@ -72,13 +72,6 @@ public class XweatherClient {
         Client client = ClientBuilder.newClient();
         try {
             WeatherData data = executeRequest(client, targetUrl, clientId, clientSecret, caughtAt);
-
-            // If historical 'for' query is not permitted on the current API plan, fall back to current conditions
-            if (data == null && caughtAt != null) {
-                logger.info("Retrying Xweather conditions without historical 'for' parameter for {}", locationQuery);
-                data = executeRequest(client, targetUrl, clientId, clientSecret, null);
-            }
-
             return data;
         } finally {
             client.close();
