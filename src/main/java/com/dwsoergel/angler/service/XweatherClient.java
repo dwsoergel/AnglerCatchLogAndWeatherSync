@@ -16,6 +16,9 @@ import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Properties;
+import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import java.util.List;
 
 /**
  * Client service for consuming the external Xweather Conditions API.
@@ -36,6 +39,53 @@ public class XweatherClient {
         public String barometricPressure;
         public String windSpeedDir;
         public String humiditySky;
+    }
+
+    /**
+     * Top-level JSON response wrapper returned by the Xweather Conditions API.
+     */
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    private static class XweatherResponse {
+        /** Indicates whether the Xweather API request succeeded. */
+        public boolean success;
+
+        /** List of location weather results; accepts a single object or an array. */
+        @JsonFormat(with = JsonFormat.Feature.ACCEPT_SINGLE_VALUE_AS_ARRAY)
+        public List<ResponseItem> response;
+    }
+
+    /**
+     * Represents a single location result entry inside the Xweather response array.
+     */
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    private static class ResponseItem {
+        /** Time-period weather observations for the location; accepts a single object or an array. */
+        @JsonFormat(with = JsonFormat.Feature.ACCEPT_SINGLE_VALUE_AS_ARRAY)
+        public List<Period> periods;
+    }
+
+    /**
+     * Represents the meteorological measurements for a specific Xweather observation period.
+     */
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    private static class Period {
+        /** Ambient air temperature in degrees Fahrenheit. */
+        public Double tempF;
+
+        /** Barometric pressure in inches of mercury (inHg). */
+        public Double pressureIN;
+
+        /** Wind speed in miles per hour. */
+        public Integer windSpeedMPH;
+
+        /** Compass direction of the wind (for example, "NW" or "SSE"). */
+        public String windDir;
+
+        /** Relative humidity percentage (0-100). */
+        public Integer humidity;
+
+        /** Short textual summary of sky and weather conditions (for example, "Partly Cloudy"). */
+        public String weather;
     }
 
     /**
@@ -131,53 +181,43 @@ public class XweatherClient {
     }
 
     /**
-     * Parse the Xweather JSON payload into a WeatherData DTO.
+     * Parse the Xweather JSON payload into a WeatherData DTO using Jackson POJO mapping.
      *
      * @param jsonBody raw JSON response body
      * @return parsed WeatherData, or null if parsing fails
      */
-    private WeatherData parseWeatherResponse(String jsonBody) {
+    WeatherData parseWeatherResponse(String jsonBody) {
+        // Removed private keyword here so that XweatherClientTest can call it directly
         try {
-            JsonNode root = objectMapper.readTree(jsonBody);
-            if (!root.path("success").asBoolean(false)) {
-                logger.warn("Xweather response indicated success=false: {}", jsonBody);
+            XweatherResponse apiResponse = objectMapper.readValue(jsonBody, XweatherResponse.class);
+            if (!apiResponse.success
+                    || apiResponse.response == null || apiResponse.response.isEmpty()
+                    || apiResponse.response.get(0).periods == null || apiResponse.response.get(0).periods.isEmpty()) {
+                logger.warn("Xweather response indicated failure or missing periods: {}", jsonBody);
                 return null;
             }
 
-            JsonNode firstResult = root.path("response").isArray() && root.path("response").size() > 0
-                    ? root.path("response").get(0)
-                    : root.path("response");
-            JsonNode period = firstResult.path("periods").isArray() && firstResult.path("periods").size() > 0
-                    ? firstResult.path("periods").get(0)
-                    : firstResult.path("periods");
-
+            Period period = apiResponse.response.get(0).periods.get(0);
             WeatherData data = new WeatherData();
-            if (period.has("tempF") && !period.path("tempF").isNull()) {
-                data.temperatureF = period.path("tempF").asDouble();
+            data.temperatureF = period.tempF;
+
+            if (period.pressureIN != null) {
+                data.barometricPressure = period.pressureIN + " inHg";
             }
 
-            if (period.has("pressureIN") && !period.path("pressureIN").isNull()) {
-                data.barometricPressure = period.path("pressureIN").asDouble() + " inHg";
+            if (period.windSpeedMPH != null) {
+                String windDir = period.windDir != null ? period.windDir : "";
+                data.windSpeedDir = (period.windSpeedMPH + " mph " + windDir).trim();
             }
 
-            if (period.has("windSpeedMPH") && !period.path("windSpeedMPH").isNull()) {
-                int windMph = period.path("windSpeedMPH").asInt();
-                String windDir = period.has("windDir") && !period.path("windDir").isNull()
-                        ? period.path("windDir").asText("")
-                        : "";
-                data.windSpeedDir = (windMph + " mph " + windDir).trim();
-            }
-
-            if (period.has("humidity") && !period.path("humidity").isNull()) {
-                String humidityPart = period.path("humidity").asInt() + "%";
-                String weatherSummary = period.has("weather") && !period.path("weather").isNull()
-                        ? period.path("weather").asText("")
-                        : "";
+            if (period.humidity != null) {
+                String humidityPart = period.humidity + "%";
+                String weatherSummary = period.weather != null ? period.weather : "";
                 data.humiditySky = weatherSummary.isEmpty()
                         ? humidityPart
                         : humidityPart + " / " + weatherSummary;
-            } else if (period.has("weather") && !period.path("weather").isNull()) {
-                data.humiditySky = period.path("weather").asText();
+            } else if (period.weather != null) {
+                data.humiditySky = period.weather;
             }
 
             return data;
