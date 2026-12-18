@@ -3002,3 +3002,9 @@ java.io.IOException: Server returned HTTP response code: 400 for URL: https://co
 [DEBUG] 2026-12-16 22:36:37.336 [main] GenericDaoTest - Inserted user ID: 1
 [DEBUG] 2026-12-16 22:36:37.715 [main] GenericDaoTest - Inserted user for getById with ID: 1
 [DEBUG] 2026-12-16 22:36:38.368 [main] GenericDaoTest - Retrieved 0 users.
+[DEBUG] 2026-12-16 23:13:45.619 [main] GenericDaoTest - Inserted user ID: 1
+[DEBUG] 2026-12-16 23:13:45.810 [main] GenericDaoTest - Inserted user for getById with ID: 1
+[DEBUG] 2026-12-16 23:13:46.205 [main] GenericDaoTest - Retrieved 0 users.
+[DEBUG] 2026-12-16 23:14:21.186 [main] GenericDaoTest - Inserted user ID: 1
+[DEBUG] 2026-12-16 23:14:21.356 [main] GenericDaoTest - Inserted user for getById with ID: 1
+[DEBUG] 2026-12-16 23:14:21.707 [main] GenericDaoTest - Retrieved 0 users.

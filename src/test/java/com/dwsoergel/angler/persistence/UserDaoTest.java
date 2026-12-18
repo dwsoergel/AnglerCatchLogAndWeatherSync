@@ -13,7 +13,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-class GenericDaoTest {
+class UserDaoTest {
 
     private GenericDao<User> userDao;
     private final Logger logger = LogManager.getLogger(this.getClass());
