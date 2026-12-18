@@ -154,16 +154,29 @@ public class XweatherClient {
                 data.temperatureF = period.path("tempF").asDouble();
             }
 
-            double pressureIn = period.path("pressureIN").asDouble(0.0);
-            data.barometricPressure = pressureIn > 0 ? pressureIn + " inHg" : "N/A";
+            if (period.has("pressureIN") && !period.path("pressureIN").isNull()) {
+                data.barometricPressure = period.path("pressureIN").asDouble() + " inHg";
+            }
 
-            int windMph = period.path("windSpeedMPH").asInt(0);
-            String windDir = period.path("windDir").asText("");
-            data.windSpeedDir = (windMph + " mph " + windDir).trim();
+            if (period.has("windSpeedMPH") && !period.path("windSpeedMPH").isNull()) {
+                int windMph = period.path("windSpeedMPH").asInt();
+                String windDir = period.has("windDir") && !period.path("windDir").isNull()
+                        ? period.path("windDir").asText("")
+                        : "";
+                data.windSpeedDir = (windMph + " mph " + windDir).trim();
+            }
 
-            int humidity = period.path("humidity").asInt(0);
-            String weatherSummary = period.path("weather").asText("Clear");
-            data.humiditySky = humidity + "% / " + weatherSummary;
+            if (period.has("humidity") && !period.path("humidity").isNull()) {
+                String humidityPart = period.path("humidity").asInt() + "%";
+                String weatherSummary = period.has("weather") && !period.path("weather").isNull()
+                        ? period.path("weather").asText("")
+                        : "";
+                data.humiditySky = weatherSummary.isEmpty()
+                        ? humidityPart
+                        : humidityPart + " / " + weatherSummary;
+            } else if (period.has("weather") && !period.path("weather").isNull()) {
+                data.humiditySky = period.path("weather").asText();
+            }
 
             return data;
         } catch (Exception ex) {
