@@ -12,7 +12,6 @@ import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeParseException;
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -114,7 +113,11 @@ public class CatchLogService {
             return Response.status(Response.Status.NOT_FOUND).build();
         }
 
-        LocalDateTime parsedCaughtAt = parseCaughtAt(req.caughtAt);
+        LocalDateTime parsedCaughtAt = resolveCaughtAt(req.caughtAt);
+        if (parsedCaughtAt == null) {
+            return invalidDateResponse();
+        }
+
         WeatherData weather = fetchWeatherForCoordinates(req.latitude, req.longitude, parsedCaughtAt);
 
         CatchLog catchLog = new CatchLog(req.species.trim(), req.weight, angler);
@@ -149,7 +152,11 @@ public class CatchLogService {
             return Response.status(Response.Status.BAD_REQUEST).build();
         }
 
-        LocalDateTime parsedCaughtAt = parseCaughtAt(req.caughtAt);
+        LocalDateTime parsedCaughtAt = resolveCaughtAt(req.caughtAt);
+        if (parsedCaughtAt == null) {
+            return invalidDateResponse();
+        }
+
         WeatherData weather = fetchWeatherForCoordinates(req.latitude, req.longitude, parsedCaughtAt);
 
         existingCatch.setSpecies(req.species.trim());
@@ -161,6 +168,18 @@ public class CatchLogService {
         logger.info("Updated catch log ID {}", id);
 
         return Response.ok(saved != null ? saved : existingCatch).build();
+    }
+
+    /**
+     * Parses the catch timestamp, returning null and logging a warning if the format is invalid.
+     */
+    private LocalDateTime resolveCaughtAt(String caughtAtStr) {
+        try {
+            return parseCaughtAt(caughtAtStr);
+        } catch (DateTimeParseException ex) {
+            logger.warn("Invalid caughtAt format received: {}", caughtAtStr);
+            return null;
+        }
     }
 
     /**
@@ -196,17 +215,23 @@ public class CatchLogService {
     }
 
     /**
-     * Parse the HTML datetime-local string into a LocalDateTime, defaulting to now if blank/invalid.
+     * Parses the HTML datetime-local string into a LocalDateTime.
+     * Blank or missing values default to the current time; invalid formats throw an exception.
      */
     private LocalDateTime parseCaughtAt(String caughtAtStr) {
-        if (caughtAtStr != null && !caughtAtStr.isBlank()) {
-            try {
-                return LocalDateTime.parse(caughtAtStr.trim());
-            } catch (DateTimeParseException ex) {
-                logger.warn("Could not parse caughtAt '{}', defaulting to current time.", caughtAtStr);
-            }
+        if (caughtAtStr == null || caughtAtStr.isBlank()) {
+            return LocalDateTime.now();
         }
-        return LocalDateTime.now();
+        return LocalDateTime.parse(caughtAtStr.trim());
+    }
+
+    /**
+     * Builds the standard 400 Bad Request response for invalid catch date formats.
+     */
+    private Response invalidDateResponse() {
+        return Response.status(Response.Status.BAD_REQUEST)
+                .entity("Invalid catch date format. Please provide a valid date and time (e.g., YYYY-MM-DDTHH:MM).")
+                .build();
     }
 
     /**
