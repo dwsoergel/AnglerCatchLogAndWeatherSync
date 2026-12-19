@@ -31,13 +31,15 @@ public class XweatherClient {
     private final ObjectMapper objectMapper = new ObjectMapper();
 
     /**
-     * Structured meteorological data returned from Xweather.
+     * Structured meteorological data returned from Xweather with separate typed measurements.
      */
     public static class WeatherData {
         public Double temperatureF;
-        public String barometricPressure;
-        public String windSpeedDir;
-        public String humiditySky;
+        public Double pressureInHg;
+        public Integer windSpeedMph;
+        public String windDirection;
+        public Integer humidityPercent;
+        public String weatherCondition;
     }
 
     /**
@@ -183,7 +185,7 @@ public class XweatherClient {
      * Parse the Xweather JSON payload into a WeatherData DTO using Jackson POJO mapping.
      *
      * @param jsonBody raw JSON response body
-     * @return parsed WeatherData, or null if parsing fails
+     * @return parsed WeatherData with separate typed fields, or null if parsing fails
      */
     WeatherData parseWeatherResponse(String jsonBody) {
         // Removed private keyword here so that XweatherClientTest can call it directly
@@ -199,25 +201,11 @@ public class XweatherClient {
             Period period = apiResponse.response.get(0).periods.get(0);
             WeatherData data = new WeatherData();
             data.temperatureF = period.tempF;
-
-            if (period.pressureIN != null) {
-                data.barometricPressure = period.pressureIN + " inHg";
-            }
-
-            if (period.windSpeedMPH != null) {
-                String windDir = period.windDir != null ? period.windDir : "";
-                data.windSpeedDir = (period.windSpeedMPH + " mph " + windDir).trim();
-            }
-
-            if (period.humidity != null) {
-                String humidityPart = period.humidity + "%";
-                String weatherSummary = period.weather != null ? period.weather : "";
-                data.humiditySky = weatherSummary.isEmpty()
-                        ? humidityPart
-                        : humidityPart + " / " + weatherSummary;
-            } else if (period.weather != null) {
-                data.humiditySky = period.weather;
-            }
+            data.pressureInHg = period.pressureIN;
+            data.windSpeedMph = period.windSpeedMPH;
+            data.windDirection = period.windDir;
+            data.humidityPercent = period.humidity;
+            data.weatherCondition = period.weather;
 
             return data;
         } catch (Exception ex) {

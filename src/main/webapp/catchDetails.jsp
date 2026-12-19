@@ -48,13 +48,37 @@
                         </c:choose>
                     </p>
                     <p><strong>Barometric Pressure:</strong>
-                        <c:out value="${not empty catchLog.barometricPressure ? catchLog.barometricPressure : 'Unavailable'}"/>
+                        <c:choose>
+                            <c:when test="${not empty catchLog.pressureInHg}">
+                                <c:out value="${catchLog.pressureInHg}"/> inHg
+                            </c:when>
+                            <c:otherwise>Unavailable</c:otherwise>
+                        </c:choose>
                     </p>
-                    <p><strong>Wind Speed &amp; Dir:</strong>
-                        <c:out value="${not empty catchLog.windSpeedDir ? catchLog.windSpeedDir : 'Unavailable'}"/>
+                    <p><strong>Wind:</strong>
+                        <c:choose>
+                            <c:when test="${not empty catchLog.windSpeedMph and not empty catchLog.windDirection}">
+                                <c:out value="${catchLog.windSpeedMph}"/> mph <c:out value="${catchLog.windDirection}"/>
+                            </c:when>
+                            <c:when test="${not empty catchLog.windSpeedMph}">
+                                <c:out value="${catchLog.windSpeedMph}"/> mph
+                            </c:when>
+                            <c:when test="${not empty catchLog.windDirection}">
+                                <c:out value="${catchLog.windDirection}"/>
+                            </c:when>
+                            <c:otherwise>Unavailable</c:otherwise>
+                        </c:choose>
                     </p>
-                    <p class="mb-0"><strong>Humidity / Sky:</strong>
-                        <c:out value="${not empty catchLog.humiditySky ? catchLog.humiditySky : 'Unavailable'}"/>
+                    <p><strong>Humidity:</strong>
+                        <c:choose>
+                            <c:when test="${not empty catchLog.humidityPercent}">
+                                <c:out value="${catchLog.humidityPercent}"/>%
+                            </c:when>
+                            <c:otherwise>Unavailable</c:otherwise>
+                        </c:choose>
+                    </p>
+                    <p class="mb-0"><strong>Conditions:</strong>
+                        <c:out value="${not empty catchLog.weatherCondition ? catchLog.weatherCondition : 'Unavailable'}"/>
                     </p>
                 </div>
             </div>

@@ -31,9 +31,11 @@ CREATE TABLE catch_logs (
                             caught_at DATETIME,
                             notes TEXT,
                             temperature_f DOUBLE,
-                            barometric_pressure VARCHAR(100),
-                            wind_speed_dir VARCHAR(100),
-                            humidity_sky VARCHAR(100),
+                            pressure_in_hg DOUBLE,
+                            wind_speed_mph INT,
+                            wind_direction VARCHAR(20),
+                            humidity_percent INT,
+                            weather_condition VARCHAR(100),
                             FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
@@ -45,5 +47,10 @@ INSERT INTO users (id, cognito_sub, username, email) VALUES
 INSERT INTO tackle_items (id, item_name, lure_type, user_id) VALUES
     (1, 'Wacky Worm', 'Soft Plastic', 1);
 
-INSERT INTO catch_logs (id, user_id, species, weight, length_in, lure_used) VALUES
-    (1, 1, 'Largemouth Bass', 3.5, 18.0, 'Wacky Worm');
+INSERT INTO catch_logs (
+    id, user_id, species, weight, length_in, lure_used,
+    temperature_f, pressure_in_hg, wind_speed_mph, wind_direction, humidity_percent, weather_condition
+) VALUES (
+             1, 1, 'Largemouth Bass', 3.5, 18.0, 'Wacky Worm',
+             68.5, 29.92, 12, 'NW', 55, 'Partly Cloudy'
+         );

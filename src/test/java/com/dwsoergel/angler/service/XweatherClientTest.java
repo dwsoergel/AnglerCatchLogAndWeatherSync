@@ -38,9 +38,11 @@ class XweatherClientTest {
 
         assertNotNull(data);
         assertEquals(Double.valueOf(68.5), data.temperatureF);
-        assertEquals("29.92 inHg", data.barometricPressure);
-        assertEquals("12 mph NW", data.windSpeedDir);
-        assertEquals("55% / Partly Cloudy", data.humiditySky);
+        assertEquals(Double.valueOf(29.92), data.pressureInHg);
+        assertEquals(Integer.valueOf(12), data.windSpeedMph);
+        assertEquals("NW", data.windDirection);
+        assertEquals(Integer.valueOf(55), data.humidityPercent);
+        assertEquals("Partly Cloudy", data.weatherCondition);
     }
 
     @Test
@@ -61,9 +63,11 @@ class XweatherClientTest {
 
         assertNotNull(data);
         assertEquals(Double.valueOf(54.0), data.temperatureF);
-        assertEquals("30.1 inHg", data.barometricPressure);
-        assertEquals("5 mph", data.windSpeedDir);
-        assertEquals("70%", data.humiditySky);
+        assertEquals(Double.valueOf(30.1), data.pressureInHg);
+        assertEquals(Integer.valueOf(5), data.windSpeedMph);
+        assertNull(data.windDirection);
+        assertEquals(Integer.valueOf(70), data.humidityPercent);
+        assertNull(data.weatherCondition);
     }
 
     @Test

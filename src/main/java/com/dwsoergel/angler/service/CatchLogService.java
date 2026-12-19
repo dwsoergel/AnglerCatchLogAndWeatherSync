@@ -257,9 +257,11 @@ public class CatchLogService {
 
         if (weather != null) {
             catchLog.setTemperatureF(weather.temperatureF);
-            catchLog.setBarometricPressure(weather.barometricPressure);
-            catchLog.setWindSpeedDir(weather.windSpeedDir);
-            catchLog.setHumiditySky(weather.humiditySky);
+            catchLog.setPressureInHg(weather.pressureInHg);
+            catchLog.setWindSpeedMph(weather.windSpeedMph);
+            catchLog.setWindDirection(weather.windDirection);
+            catchLog.setHumidityPercent(weather.humidityPercent);
+            catchLog.setWeatherCondition(weather.weatherCondition);
         }
     }
 

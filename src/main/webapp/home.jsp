@@ -105,8 +105,20 @@
                                 <td><c:out value="${not empty c.lureUsed ? c.lureUsed : 'N/A'}"/></td>
                                 <td>
                                     <c:choose>
-                                        <c:when test="${not empty c.temperatureF}">
-                                            <c:out value="${c.temperatureF}"/> &deg;F / <c:out value="${c.barometricPressure}"/>
+                                        <c:when test="${not empty c.temperatureF or not empty c.pressureInHg}">
+                                            <c:choose>
+                                                <c:when test="${not empty c.temperatureF}">
+                                                    <c:out value="${c.temperatureF}"/> &deg;F
+                                                </c:when>
+                                                <c:otherwise>N/A</c:otherwise>
+                                            </c:choose>
+                                            /
+                                            <c:choose>
+                                                <c:when test="${not empty c.pressureInHg}">
+                                                    <c:out value="${c.pressureInHg}"/> inHg
+                                                </c:when>
+                                                <c:otherwise>N/A</c:otherwise>
+                                            </c:choose>
                                         </c:when>
                                         <c:otherwise>N/A</c:otherwise>
                                     </c:choose>

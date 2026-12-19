@@ -39,14 +39,20 @@ public class CatchLog {
     @Column(name = "temperature_f")
     private Double temperatureF;
 
-    @Column(name = "barometric_pressure")
-    private String barometricPressure;
+    @Column(name = "pressure_in_hg")
+    private Double pressureInHg;
 
-    @Column(name = "wind_speed_dir")
-    private String windSpeedDir;
+    @Column(name = "wind_speed_mph")
+    private Integer windSpeedMph;
 
-    @Column(name = "humidity_sky")
-    private String humiditySky;
+    @Column(name = "wind_direction")
+    private String windDirection;
+
+    @Column(name = "humidity_percent")
+    private Integer humidityPercent;
+
+    @Column(name = "weather_condition")
+    private String weatherCondition;
 
     @ManyToOne
     @JoinColumn(name = "user_id")
@@ -252,57 +258,93 @@ public class CatchLog {
     }
 
     /**
-     * Gets barometric pressure.
+     * Gets pressure in hg.
      *
-     * @return the barometric pressure
+     * @return the pressure in hg
      */
-    public String getBarometricPressure() {
-        return barometricPressure;
+    public Double getPressureInHg() {
+        return pressureInHg;
     }
 
     /**
-     * Sets barometric pressure.
+     * Sets pressure in hg.
      *
-     * @param barometricPressure the barometric pressure
+     * @param pressureInHg the pressure in hg
      */
-    public void setBarometricPressure(String barometricPressure) {
-        this.barometricPressure = barometricPressure;
+    public void setPressureInHg(Double pressureInHg) {
+        this.pressureInHg = pressureInHg;
     }
 
     /**
-     * Gets wind speed dir.
+     * Gets wind speed mph.
      *
-     * @return the wind speed dir
+     * @return the wind speed mph
      */
-    public String getWindSpeedDir() {
-        return windSpeedDir;
+    public Integer getWindSpeedMph() {
+        return windSpeedMph;
     }
 
     /**
-     * Sets wind speed dir.
+     * Sets wind speed mph.
      *
-     * @param windSpeedDir the wind speed dir
+     * @param windSpeedMph the wind speed mph
      */
-    public void setWindSpeedDir(String windSpeedDir) {
-        this.windSpeedDir = windSpeedDir;
+    public void setWindSpeedMph(Integer windSpeedMph) {
+        this.windSpeedMph = windSpeedMph;
     }
 
     /**
-     * Gets humidity sky.
+     * Gets wind direction.
      *
-     * @return the humidity sky
+     * @return the wind direction
      */
-    public String getHumiditySky() {
-        return humiditySky;
+    public String getWindDirection() {
+        return windDirection;
     }
 
     /**
-     * Sets humidity sky.
+     * Sets wind direction.
      *
-     * @param humiditySky the humidity sky
+     * @param windDirection the wind direction
      */
-    public void setHumiditySky(String humiditySky) {
-        this.humiditySky = humiditySky;
+    public void setWindDirection(String windDirection) {
+        this.windDirection = windDirection;
+    }
+
+    /**
+     * Gets humidity percent.
+     *
+     * @return the humidity percent
+     */
+    public Integer getHumidityPercent() {
+        return humidityPercent;
+    }
+
+    /**
+     * Sets humidity percent.
+     *
+     * @param humidityPercent the humidity percent
+     */
+    public void setHumidityPercent(Integer humidityPercent) {
+        this.humidityPercent = humidityPercent;
+    }
+
+    /**
+     * Gets weather condition.
+     *
+     * @return the weather condition
+     */
+    public String getWeatherCondition() {
+        return weatherCondition;
+    }
+
+    /**
+     * Sets weather condition.
+     *
+     * @param weatherCondition the weather condition
+     */
+    public void setWeatherCondition(String weatherCondition) {
+        this.weatherCondition = weatherCondition;
     }
 
     /**

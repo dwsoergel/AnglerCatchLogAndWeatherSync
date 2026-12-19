@@ -3,8 +3,6 @@ package com.dwsoergel.angler.persistence;
 import com.dwsoergel.angler.entity.CatchLog;
 import com.dwsoergel.angler.entity.User;
 import com.dwsoergel.angler.testUtils.Database;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -13,16 +11,20 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * The type Catch dao test.
+ * Integration tests verifying Hibernate CRUD operations, property-based queries,
+ * and typed weather column mappings for CatchLog via GenericDao.
+ * Each test resets the database with cleandb.sql before running so tests
+ * operate on predictable seeded records rather than calling DAO insert methods
+ * to set up preconditions for read, update, or delete tests.
  */
 class CatchDaoTest {
 
     private GenericDao<CatchLog> catchDao;
     private GenericDao<User> userDao;
-    private final Logger logger = LogManager.getLogger(this.getClass());
 
     /**
-     * Sets up.
+     * Resets the test database to its baseline seeded state and initializes fresh
+     * DAOs prior to each test method to guarantee test isolation.
      */
     @BeforeEach
     void setUp() {
@@ -33,67 +35,110 @@ class CatchDaoTest {
     }
 
     /**
-     * Gets all catches success.
+     * Verifies that retrieving all catch logs returns the exact number of rows
+     * seeded by cleandb.sql.
      */
     @Test
     void getAllCatchesSuccess() {
         List<CatchLog> catches = catchDao.getAll();
+
         assertNotNull(catches);
+        assertEquals(1, catches.size());
+        assertEquals("Largemouth Bass", catches.get(0).getSpecies());
     }
 
     /**
-     * Gets catch by id success.
+     * Verifies that fetching the seeded catch log by primary key returns the expected
+     * catch attributes along with all separately typed weather measurement columns.
      */
     @Test
     void getCatchByIdSuccess() {
-        User user = new User("catchUser", "catch@example.com");
-        userDao.insert(user);
+        CatchLog retrieved = catchDao.getById(1);
 
-        CatchLog catchLog = new CatchLog("Smallmouth Bass", 3.2, user);
-        int id = catchDao.insert(catchLog);
-
-        CatchLog retrieved = catchDao.getById(id);
         assertNotNull(retrieved);
-        assertEquals("Smallmouth Bass", retrieved.getSpecies());
+        assertEquals("Largemouth Bass", retrieved.getSpecies());
+        assertEquals(3.5, retrieved.getWeight());
+        assertEquals(18.0, retrieved.getLengthIn());
+        assertEquals("Wacky Worm", retrieved.getLureUsed());
+        assertEquals(Double.valueOf(68.5), retrieved.getTemperatureF());
+        assertEquals(Double.valueOf(29.92), retrieved.getPressureInHg());
+        assertEquals(Integer.valueOf(12), retrieved.getWindSpeedMph());
+        assertEquals("NW", retrieved.getWindDirection());
+        assertEquals(Integer.valueOf(55), retrieved.getHumidityPercent());
+        assertEquals("Partly Cloudy", retrieved.getWeatherCondition());
     }
 
     /**
-     * Update catch success.
+     * Verifies that inserting a new catch log linked to an existing seeded user persists
+     * both the catch details and typed weather fields, and that the record can be
+     * reloaded with its generated primary key.
+     */
+    @Test
+    void insertCatchSuccess() {
+        User seededUser = userDao.getById(1);
+        assertNotNull(seededUser);
+
+        CatchLog newCatch = new CatchLog("Smallmouth Bass", 3.2, seededUser);
+        newCatch.setTemperatureF(62.0);
+        newCatch.setPressureInHg(30.05);
+        newCatch.setWindSpeedMph(7);
+        newCatch.setWindDirection("SW");
+        newCatch.setHumidityPercent(60);
+        newCatch.setWeatherCondition("Clear");
+
+        int id = catchDao.insert(newCatch);
+        CatchLog retrieved = catchDao.getById(id);
+
+        assertTrue(id > 0);
+        assertNotNull(retrieved);
+        assertEquals("Smallmouth Bass", retrieved.getSpecies());
+        assertEquals(seededUser.getId(), retrieved.getUser().getId());
+        assertEquals(Double.valueOf(62.0), retrieved.getTemperatureF());
+        assertEquals(Double.valueOf(30.05), retrieved.getPressureInHg());
+        assertEquals(Integer.valueOf(7), retrieved.getWindSpeedMph());
+        assertEquals("SW", retrieved.getWindDirection());
+        assertEquals(Integer.valueOf(60), retrieved.getHumidityPercent());
+        assertEquals("Clear", retrieved.getWeatherCondition());
+    }
+
+    /**
+     * Verifies that modifying fields on the seeded catch log and calling update
+     * persists the changes in the database without altering unrelated fields.
      */
     @Test
     void updateCatchSuccess() {
-        User user = new User("updateCatchUser", "uc@example.com");
-        userDao.insert(user);
+        CatchLog retrieved = catchDao.getById(1);
+        assertNotNull(retrieved);
 
-        CatchLog catchLog = new CatchLog("Perch", 1.0, user);
-        int id = catchDao.insert(catchLog);
-
-        CatchLog retrieved = catchDao.getById(id);
         retrieved.setSpecies("Yellow Perch");
+        retrieved.setPressureInHg(30.12);
         catchDao.update(retrieved);
 
-        CatchLog updated = catchDao.getById(id);
+        CatchLog updated = catchDao.getById(1);
+        assertNotNull(updated);
         assertEquals("Yellow Perch", updated.getSpecies());
+        assertEquals(Double.valueOf(30.12), updated.getPressureInHg());
     }
 
     /**
-     * Delete catch success.
+     * Verifies that deleting the seeded catch log removes only that catch record and
+     * leaves its associated owning User intact in the database.
      */
     @Test
     void deleteCatchSuccess() {
-        User user = new User("deleteCatchUser", "dc@example.com");
-        userDao.insert(user);
+        CatchLog retrieved = catchDao.getById(1);
+        assertNotNull(retrieved);
+        int ownerId = retrieved.getUser().getId();
 
-        CatchLog catchLog = new CatchLog("Bluegill", 0.8, user);
-        int id = catchDao.insert(catchLog);
-
-        CatchLog retrieved = catchDao.getById(id);
         catchDao.delete(retrieved);
-        assertNull(catchDao.getById(id));
+
+        assertNull(catchDao.getById(1));
+        assertNotNull(userDao.getById(ownerId));
     }
 
     /**
-     * Verifies that querying by exact user returns catch logs belonging to that angler.
+     * Verifies that querying by exact user property returns only catch logs
+     * belonging to the seeded angler account.
      */
     @Test
     void getCatchByPropertyEqualSuccess() {
@@ -106,7 +151,8 @@ class CatchDaoTest {
     }
 
     /**
-     * Verifies that querying by a partial species name finds matching catch logs case-insensitively.
+     * Verifies that querying by a partial species name matches seeded catch records
+     * without requiring the full species string.
      */
     @Test
     void getCatchByPropertyLikeSuccess() {
