@@ -43,6 +43,7 @@ public final class SessionUserHelper {
         }
 
         session.setAttribute("currentUser", activeUser);
+        session.setAttribute("userName", activeUser.getUsername());
         return activeUser;
     }
 }
