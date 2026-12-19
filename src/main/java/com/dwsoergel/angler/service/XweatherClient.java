@@ -1,7 +1,6 @@
 package com.dwsoergel.angler.service;
 
 import com.dwsoergel.angler.util.PropertiesLoader;
-import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
