@@ -13,6 +13,7 @@ import javax.ws.rs.core.Response;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeParseException;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * REST and application service for managing catch logs with Xweather synchronization.
@@ -163,7 +164,10 @@ public class CatchLogService {
             return invalidDateResponse();
         }
 
-        WeatherData weather = fetchWeatherForCoordinates(req.latitude, req.longitude, parsedCaughtAt);
+        WeatherData weather = null;
+        if (shouldRefreshWeather(existingCatch, req.latitude, req.longitude, parsedCaughtAt)) {
+            weather = fetchWeatherForCoordinates(req.latitude, req.longitude, parsedCaughtAt);
+        }
 
         existingCatch.setSpecies(req.species.trim());
         existingCatch.setWeight(req.weight);
@@ -271,6 +275,21 @@ public class CatchLogService {
             return List.of();
         }
         return dao.getByPropertyEqual("user", angler);
+    }
+
+    /**
+     * Determines whether the catch date/time or coordinates changed compared to the saved record.
+     *
+     * @param existing    the currently saved catch log
+     * @param newLat      the incoming latitude
+     * @param newLon      the incoming longitude
+     * @param newCaughtAt the incoming catch timestamp
+     * @return true if caughtAt, latitude, or longitude changed; false otherwise
+     */
+    private boolean shouldRefreshWeather(CatchLog existing, Double newLat, Double newLon, LocalDateTime newCaughtAt) {
+        return !Objects.equals(existing.getCaughtAt(), newCaughtAt)
+                || !Objects.equals(existing.getLatitude(), newLat)
+                || !Objects.equals(existing.getLongitude(), newLon);
     }
 
     /**
