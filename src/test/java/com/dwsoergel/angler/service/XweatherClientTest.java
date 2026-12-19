@@ -7,16 +7,25 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Unit tests for verifying Jackson POJO mapping in XweatherClient.
+ * Unit tests verifying XweatherClient JSON parsing into separate typed
+ * WeatherData fields across array and single-object response shapes, partial
+ * observation payloads, unsuccessful API responses, and malformed JSON.
  */
 class XweatherClientTest {
     private XweatherClient client;
 
+    /**
+     * Creates a fresh XweatherClient instance before each parsing test runs.
+     */
     @BeforeEach
     void setUp() {
         client = new XweatherClient();
     }
 
+    /**
+     * Verifies that standard array-based Xweather responses map all typed weather
+     * measurements into WeatherData and ignore unrecognized extra fields.
+     */
     @Test
     void parseWeatherResponseMapsArrayPayloadSuccessfully() {
         String sampleJson = "{"
@@ -45,6 +54,11 @@ class XweatherClientTest {
         assertEquals("Partly Cloudy", data.weatherCondition);
     }
 
+    /**
+     * Verifies that single-object response and period structures map populated
+     * fields accurately while leaving omitted fields as null rather than inventing
+     * defaults or placeholders.
+     */
     @Test
     void parseWeatherResponseMapsSingleObjectPayloadSuccessfully() {
         String sampleJson = "{"
@@ -70,6 +84,10 @@ class XweatherClientTest {
         assertNull(data.weatherCondition);
     }
 
+    /**
+     * Verifies that parseWeatherResponse returns null when Xweather indicates the
+     * request was unsuccessful or returned no response entries.
+     */
     @Test
     void parseWeatherResponseReturnsNullWhenUnsuccessful() {
         String sampleJson = "{\"success\": false, \"response\": []}";
@@ -77,6 +95,10 @@ class XweatherClientTest {
         assertNull(client.parseWeatherResponse(sampleJson));
     }
 
+    /**
+     * Verifies that parseWeatherResponse catches malformed JSON input and returns
+     * null instead of throwing a parsing exception.
+     */
     @Test
     void parseWeatherResponseReturnsNullOnMalformedJson() {
         assertNull(client.parseWeatherResponse("{ not valid json"));

@@ -3,7 +3,9 @@ package com.dwsoergel.angler.auth;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 /**
- * The type Cognito token header.
+ * Represents the decoded header segment of an Amazon Cognito JWT, mapped by
+ * Jackson so the Auth servlet can inspect the signing algorithm and key ID
+ * before looking up the matching public key in the user pool JWKS.
  */
 public class CognitoTokenHeader{
 
@@ -14,18 +16,18 @@ public class CognitoTokenHeader{
 	private String alg;
 
 	/**
-	 * Get kid string.
+	 * Returns the key ID (kid) identifying which JWKS public key signed the token.
 	 *
-	 * @return the string
+	 * @return the JWT key ID string
 	 */
 	public String getKid(){
 		return kid;
 	}
 
 	/**
-	 * Get alg string.
+	 * Returns the cryptographic signing algorithm used to sign the token, such as RS256.
 	 *
-	 * @return the string
+	 * @return the signing algorithm name
 	 */
 	public String getAlg(){
 		return alg;

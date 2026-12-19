@@ -13,6 +13,11 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/**
+ * Integration tests verifying User persistence, property lookups, one-to-many
+ * cascading inserts and deletes with CatchLog and TackleItem, and independent
+ * child deletion behavior against cleandb.sql.
+ */
 class UserDaoTest {
 
     private GenericDao<User> userDao;
@@ -21,7 +26,8 @@ class UserDaoTest {
     private final Logger logger = LogManager.getLogger(this.getClass());
 
     /**
-     * Resets the database with cleandb.sql and initializes DAOs before each test.
+     * Resets the database to the seeded state in cleandb.sql and initializes DAOs
+     * for User, CatchLog, and TackleItem before each test runs.
      */
     @BeforeEach
     void setUp() {
@@ -33,7 +39,7 @@ class UserDaoTest {
     }
 
     /**
-     * Verifies that all seeded users are retrieved from the database.
+     * Verifies that getAll returns both seeded user accounts from cleandb.sql.
      */
     @Test
     void getAllUsersSuccess() {
@@ -44,7 +50,8 @@ class UserDaoTest {
     }
 
     /**
-     * Verifies that a seeded user can be retrieved accurately by their unique ID.
+     * Verifies that fetching seeded user ID 1 returns the expected username and
+     * email address.
      */
     @Test
     void getByIdSuccess() {
@@ -56,7 +63,8 @@ class UserDaoTest {
     }
 
     /**
-     * Verifies that an existing seeded user's details can be updated and persisted.
+     * Verifies that updating a seeded user's email and calling update persists
+     * the new email address across reloads.
      */
     @Test
     void updateUserSuccess() {
@@ -71,35 +79,42 @@ class UserDaoTest {
     }
 
     /**
-     * Verifies that a user along with associated One-to-Many entities (CatchLogs and TackleItems)
-     * can be inserted via cascading and retrieved successfully.
+     * Verifies that attaching new CatchLog and TackleItem entities to a seeded
+     * User and updating the user cascades persistence to both child collections
+     * and reloads them from the database.
      */
     @Test
     void insertUserWithRelationshipsSuccess() {
-        User user = new User("bassmaster99", "bass@example.com");
-        CatchLog catchLog = new CatchLog("Largemouth Bass", 4.5, user);
+        User user = userDao.getById(1);
+        assertNotNull(user);
+        int initialCatchCount = user.getCatchLogs().size();
+        int initialTackleCount = user.getTackleItems().size();
+
+        CatchLog catchLog = new CatchLog("Smallmouth Bass", 4.5, user);
         TackleItem tackleItem = new TackleItem("Senko Worm", "Soft Plastic", user);
 
-        user.getCatchLogs().add(catchLog);
-        user.getTackleItems().add(tackleItem);
+        user.addCatchLog(catchLog);
+        user.addTackleItem(tackleItem);
 
-        int insertedId = userDao.insert(user);
-        logger.debug("Inserted user ID: {}", insertedId);
-        assertTrue(insertedId > 0);
+        userDao.update(user);
 
-        User retrievedUser = userDao.getById(insertedId);
+        User retrievedUser = userDao.getById(1);
         assertNotNull(retrievedUser);
-        assertEquals("bassmaster99", retrievedUser.getUsername());
+        assertEquals(initialCatchCount + 1, retrievedUser.getCatchLogs().size());
+        assertEquals(initialTackleCount + 1, retrievedUser.getTackleItems().size());
 
-        assertFalse(retrievedUser.getCatchLogs().isEmpty());
-        assertEquals("Largemouth Bass", retrievedUser.getCatchLogs().get(0).getSpecies());
+        boolean hasNewCatch = retrievedUser.getCatchLogs().stream()
+                .anyMatch(c -> "Smallmouth Bass".equals(c.getSpecies()) && c.getWeight() == 4.5);
+        boolean hasNewTackle = retrievedUser.getTackleItems().stream()
+                .anyMatch(t -> "Senko Worm".equals(t.getItemName()) && "Soft Plastic".equals(t.getLureType()));
 
-        assertFalse(retrievedUser.getTackleItems().isEmpty());
-        assertEquals("Senko Worm", retrievedUser.getTackleItems().get(0).getItemName());
+        assertTrue(hasNewCatch);
+        assertTrue(hasNewTackle);
     }
 
     /**
-     * Verifies that deleting a seeded user removes the user and cascades to their catches and tackle.
+     * Verifies that deleting a seeded User cascades deletion to that user's
+     * associated CatchLog and TackleItem records so none remain in the database.
      */
     @Test
     void deleteUserSuccess() {
@@ -114,8 +129,8 @@ class UserDaoTest {
     }
 
     /**
-     * Verifies that deleting a tackle item removes only that item
-     * and leaves the parent user and their catch logs intact.
+     * Verifies that deleting a TackleItem removes only that item while keeping the
+     * parent User and their CatchLog records intact.
      */
     @Test
     void deleteTackleItemKeepsUserSuccess() {
@@ -130,8 +145,8 @@ class UserDaoTest {
     }
 
     /**
-     * Verifies that deleting a catch log removes only that catch log
-     * and leaves the parent user and their tackle items intact.
+     * Verifies that deleting a CatchLog removes only that catch log while keeping
+     * the parent User and their TackleItem records intact.
      */
     @Test
     void deleteCatchLogKeepsUserSuccess() {
@@ -146,7 +161,7 @@ class UserDaoTest {
     }
 
     /**
-     * Verifies that querying by an exact username locates the seeded user record.
+     * Verifies that querying by exact username finds the matching seeded user.
      */
     @Test
     void getUserByPropertyEqualSuccess() {
@@ -156,7 +171,8 @@ class UserDaoTest {
     }
 
     /**
-     * Verifies that querying by a partial email pattern returns all matching seeded users.
+     * Verifies that querying by a partial email match returns all seeded users
+     * whose email contains the search substring.
      */
     @Test
     void getUserByPropertyLikeSuccess() {

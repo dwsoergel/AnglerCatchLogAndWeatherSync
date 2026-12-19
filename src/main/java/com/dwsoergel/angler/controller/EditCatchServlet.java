@@ -16,13 +16,23 @@ import javax.servlet.http.HttpSession;
 import java.io.IOException;
 
 /**
- * The type Edit catch servlet.
+ * Servlet controller mapped to /editCatch that loads an existing catch log into
+ * editCatch.jsp and submits updated catch attributes through CatchLogService,
+ * verifying authentication and record ownership on both GET and POST requests.
  */
 @WebServlet(urlPatterns = {"/editCatch"})
 public class EditCatchServlet extends HttpServlet {
     private final GenericDao<CatchLog> catchDao = new GenericDao<>(CatchLog.class);
     private final CatchLogService catchLogService = new CatchLogService();
 
+    /**
+     * Loads the requested catch log for the authenticated owner and forwards to
+     * editCatch.jsp, or returns 403 Forbidden if the record is missing or owned
+     * by another user.
+     *
+     * @param req HTTP request containing the catch id query parameter
+     * @param resp HTTP response used to forward to editCatch.jsp or return status codes
+     */
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
@@ -47,6 +57,14 @@ public class EditCatchServlet extends HttpServlet {
         dispatcher.forward(req, resp);
     }
 
+    /**
+     * Builds a CatchLogRequest from submitted form fields, delegates persistence
+     * and conditional weather refresh to CatchLogService, and redirects back to
+     * the catch details page.
+     *
+     * @param req HTTP POST request containing updated catch form fields and id
+     * @param resp HTTP response used to return errors or redirect to catch-details
+     */
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
@@ -83,6 +101,13 @@ public class EditCatchServlet extends HttpServlet {
         resp.sendRedirect("catch-details?id=" + catchId);
     }
 
+    /**
+     * Converts a non-blank numeric form input into a Double, returning null when
+     * the field is omitted or blank so optional numeric fields stay unset.
+     *
+     * @param value raw parameter value from the edit form
+     * @return parsed Double value, or null if null or blank
+     */
     private Double parseDoubleOrNull(String value) {
         if (value == null || value.isBlank()) {
             return null;

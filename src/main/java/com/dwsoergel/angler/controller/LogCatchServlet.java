@@ -18,13 +18,22 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
 /**
- * Displays the catch entry form and processes new catches with Xweather synchronization.
+ * Servlet controller mapped to /log-catch that prepares the catch creation form
+ * with a default local timestamp and submits new catch entries through
+ * CatchLogService so weather conditions are fetched and persisted.
  */
 @WebServlet("/log-catch")
 public class LogCatchServlet extends HttpServlet {
     private final Logger logger = LogManager.getLogger(this.getClass());
     private final CatchLogService catchLogService = new CatchLogService();
 
+    /**
+     * Verifies the user is authenticated, formats the current local date and time
+     * for the datetime-local input default, and forwards to logCatches.jsp.
+     *
+     * @param req HTTP request from the signed-in angler
+     * @param resp HTTP response used to redirect to /login or forward to logCatches.jsp
+     */
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
@@ -39,6 +48,14 @@ public class LogCatchServlet extends HttpServlet {
         req.getRequestDispatcher("/logCatches.jsp").forward(req, resp);
     }
 
+    /**
+     * Parses submitted catch form parameters into a CatchLogRequest for the
+     * logged-in angler, forwards back to logCatches.jsp with an error message if
+     * creation fails, or redirects to /home on success.
+     *
+     * @param req HTTP POST request containing catch details and optional coordinates
+     * @param resp HTTP response used to re-display the form on validation failure or redirect to /home
+     */
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
@@ -70,11 +87,25 @@ public class LogCatchServlet extends HttpServlet {
         resp.sendRedirect(req.getContextPath() + "/home");
     }
 
+    /**
+     * Reads the authenticated User from an existing HTTP session without creating
+     * a new session for unauthenticated requests.
+     *
+     * @param req incoming HTTP servlet request
+     * @return authenticated User from session, or null if not logged in
+     */
     private User getLoggedInUser(HttpServletRequest req) {
         HttpSession session = req.getSession(false);
         return (session != null) ? (User) session.getAttribute("user") : null;
     }
 
+    /**
+     * Parses a numeric form parameter into a Double, returning null if blank or
+     * unparseable so invalid or empty optional fields do not throw unhandled exceptions.
+     *
+     * @param value raw parameter string from the form
+     * @return parsed Double, or null if blank or invalid
+     */
     private Double parseDoubleOrNull(String value) {
         if (value == null || value.isBlank()) {
             return null;

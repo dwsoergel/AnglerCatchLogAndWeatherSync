@@ -9,19 +9,26 @@ import javax.servlet.http.HttpSession;
 import java.util.List;
 
 /**
- * Resolves the active angler from the HTTP session (with a local fallback prior to Cognito login).
+ * Utility helper that resolves or initializes a session User, reusing an existing
+ * session attribute or falling back to a seeded or newly created local user when
+ * a local session user is needed.
  */
 public final class SessionUserHelper {
     private static final Logger logger = LogManager.getLogger(SessionUserHelper.class);
 
+    /**
+     * Prevents instantiation because all helper methods are static.
+     */
     private SessionUserHelper() {
     }
 
     /**
-     * Gets or create session user.
+     * Returns the User stored under currentUser in the session, or otherwise selects
+     * the first user in the database (or inserts a default user if none exist) and
+     * caches it on the session.
      *
-     * @param session the session
-     * @return the or create session user
+     * @param session active HTTP session used to cache the resolved User
+     * @return existing or newly resolved User instance
      */
     public static User getOrCreateSessionUser(HttpSession session) {
         Object existing = session.getAttribute("currentUser");

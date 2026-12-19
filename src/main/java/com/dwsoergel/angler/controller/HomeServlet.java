@@ -18,7 +18,10 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 /**
- * Displays the angler's catch dashboard with summary metrics and filtering.
+ * Servlet controller mapped to /home that loads the signed-in angler's catch
+ * history, applies optional species and lure filters to the displayed table and
+ * summary cards while keeping dropdown filter options based on all user catches,
+ * and forwards to home.jsp.
  */
 @WebServlet("/home")
 public class HomeServlet extends HttpServlet {
@@ -26,6 +29,14 @@ public class HomeServlet extends HttpServlet {
     private final CatchLogService catchLogService = new CatchLogService();
     private final DashboardCalculator dashboardCalculator = new DashboardCalculator();
 
+    /**
+     * Retrieves catches for the authenticated user, filters them by optional
+     * species and lure query parameters, computes dashboard metrics via
+     * DashboardCalculator, and forwards to home.jsp.
+     *
+     * @param req HTTP request with optional species and lure filter parameters
+     * @param resp HTTP response used to redirect unauthenticated users or render home.jsp
+     */
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {

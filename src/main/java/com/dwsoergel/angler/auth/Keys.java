@@ -5,7 +5,9 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.List;
 
 /**
- * The type Keys.
+ * Wrapper DTO representing the JSON Web Key Set (JWKS) response fetched from
+ * Amazon Cognito's well-known jwks.json endpoint. Holds the list of public
+ * keys available to verify signed Cognito ID tokens.
  */
 public class Keys{
 
@@ -13,9 +15,9 @@ public class Keys{
 	private List<KeysItem> keys;
 
 	/**
-	 * Get keys list.
+	 * Returns the list of public key entries published for the Cognito user pool.
 	 *
-	 * @return the list
+	 * @return list of KeysItem entries parsed from the JWKS payload
 	 */
 	public List<KeysItem> getKeys(){
 		return keys;

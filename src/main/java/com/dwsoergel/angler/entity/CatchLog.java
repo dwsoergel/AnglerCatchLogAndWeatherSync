@@ -7,7 +7,9 @@ import java.time.LocalDateTime;
 import java.util.Objects;
 
 /**
- * The type Catch log.
+ * JPA entity mapped to the catch_logs table representing a recorded fish catch,
+ * its location and timestamp, optional notes, typed weather measurements synced
+ * from Xweather, and its owning User account.
  */
 @Entity(name = "CatchLog")
 @Table(name = "catch_logs")
@@ -59,17 +61,17 @@ public class CatchLog {
     private User user;
 
     /**
-     * Instantiates a new Catch log.
+     * Creates an empty CatchLog instance for Hibernate and request mapping.
      */
     public CatchLog() {
     }
 
     /**
-     * Instantiates a new Catch log.
+     * Creates a CatchLog with the core required fields and owning angler.
      *
-     * @param species the species
-     * @param weight  the weight
-     * @param user    the user
+     * @param species caught fish species name
+     * @param weight catch weight in pounds
+     * @param user angler who recorded the catch
      */
     public CatchLog(String species, double weight, User user) {
         this.species = species;
@@ -78,297 +80,297 @@ public class CatchLog {
     }
 
     /**
-     * Gets id.
+     * Returns the primary key ID of the catch log.
      *
-     * @return the id
+     * @return database identifier, or 0 before persistence
      */
     public int getId() {
         return id;
     }
 
     /**
-     * Sets id.
+     * Sets the primary key ID of the catch log.
      *
-     * @param id the id
+     * @param id database identifier
      */
     public void setId(int id) {
         this.id = id;
     }
 
     /**
-     * Gets species.
+     * Returns the recorded fish species.
      *
-     * @return the species
+     * @return species name
      */
     public String getSpecies() {
         return species;
     }
 
     /**
-     * Sets species.
+     * Sets the recorded fish species.
      *
-     * @param species the species
+     * @param species species name
      */
     public void setSpecies(String species) {
         this.species = species;
     }
 
     /**
-     * Gets weight.
+     * Returns the recorded catch weight in pounds.
      *
-     * @return the weight
+     * @return weight in pounds
      */
     public double getWeight() {
         return weight;
     }
 
     /**
-     * Sets weight.
+     * Sets the recorded catch weight in pounds.
      *
-     * @param weight the weight
+     * @param weight weight in pounds
      */
     public void setWeight(double weight) {
         this.weight = weight;
     }
 
     /**
-     * Gets length in.
+     * Returns the recorded fish length in inches.
      *
-     * @return the length in
+     * @return length in inches
      */
     public double getLengthIn() {
         return lengthIn;
     }
 
     /**
-     * Sets length in.
+     * Sets the recorded fish length in inches.
      *
-     * @param lengthIn the length in
+     * @param lengthIn length in inches
      */
     public void setLengthIn(double lengthIn) {
         this.lengthIn = lengthIn;
     }
 
     /**
-     * Gets lure used.
+     * Returns the lure or tackle used for the catch.
      *
-     * @return the lure used
+     * @return lure description, or null if unspecified
      */
     public String getLureUsed() {
         return lureUsed;
     }
 
     /**
-     * Sets lure used.
+     * Sets the lure or tackle used for the catch.
      *
-     * @param lureUsed the lure used
+     * @param lureUsed lure description
      */
     public void setLureUsed(String lureUsed) {
         this.lureUsed = lureUsed;
     }
 
     /**
-     * Gets latitude.
+     * Returns the latitude coordinate where the catch occurred.
      *
-     * @return the latitude
+     * @return latitude in decimal degrees, or null if not recorded
      */
     public Double getLatitude() {
         return latitude;
     }
 
     /**
-     * Sets latitude.
+     * Sets the latitude coordinate where the catch occurred.
      *
-     * @param latitude the latitude
+     * @param latitude latitude in decimal degrees
      */
     public void setLatitude(Double latitude) {
         this.latitude = latitude;
     }
 
     /**
-     * Gets longitude.
+     * Returns the longitude coordinate where the catch occurred.
      *
-     * @return the longitude
+     * @return longitude in decimal degrees, or null if not recorded
      */
     public Double getLongitude() {
         return longitude;
     }
 
     /**
-     * Sets longitude.
+     * Sets the longitude coordinate where the catch occurred.
      *
-     * @param longitude the longitude
+     * @param longitude longitude in decimal degrees
      */
     public void setLongitude(Double longitude) {
         this.longitude = longitude;
     }
 
     /**
-     * Gets caught at.
+     * Returns the date and time when the catch was recorded.
      *
-     * @return the caught at
+     * @return catch timestamp, or null if unset
      */
     public LocalDateTime getCaughtAt() {
         return caughtAt;
     }
 
     /**
-     * Sets caught at.
+     * Sets the date and time when the catch was recorded.
      *
-     * @param caughtAt the caught at
+     * @param caughtAt catch timestamp
      */
     public void setCaughtAt(LocalDateTime caughtAt) {
         this.caughtAt = caughtAt;
     }
 
     /**
-     * Gets notes.
+     * Returns free-form angler notes for the catch.
      *
-     * @return the notes
+     * @return catch notes, or null if none
      */
     public String getNotes() {
         return notes;
     }
 
     /**
-     * Sets notes.
+     * Sets free-form angler notes for the catch.
      *
-     * @param notes the notes
+     * @param notes catch notes
      */
     public void setNotes(String notes) {
         this.notes = notes;
     }
 
     /**
-     * Gets temperature f.
+     * Returns the air temperature in degrees Fahrenheit at catch time.
      *
-     * @return the temperature f
+     * @return temperature in Fahrenheit, or null if unavailable
      */
     public Double getTemperatureF() {
         return temperatureF;
     }
 
     /**
-     * Sets temperature f.
+     * Sets the air temperature in degrees Fahrenheit at catch time.
      *
-     * @param temperatureF the temperature f
+     * @param temperatureF temperature in Fahrenheit
      */
     public void setTemperatureF(Double temperatureF) {
         this.temperatureF = temperatureF;
     }
 
     /**
-     * Gets pressure in hg.
+     * Returns the barometric pressure in inches of mercury.
      *
-     * @return the pressure in hg
+     * @return pressure in inHg, or null if unavailable
      */
     public Double getPressureInHg() {
         return pressureInHg;
     }
 
     /**
-     * Sets pressure in hg.
+     * Sets the barometric pressure in inches of mercury.
      *
-     * @param pressureInHg the pressure in hg
+     * @param pressureInHg pressure in inHg
      */
     public void setPressureInHg(Double pressureInHg) {
         this.pressureInHg = pressureInHg;
     }
 
     /**
-     * Gets wind speed mph.
+     * Returns the sustained wind speed in miles per hour.
      *
-     * @return the wind speed mph
+     * @return wind speed in mph, or null if unavailable
      */
     public Integer getWindSpeedMph() {
         return windSpeedMph;
     }
 
     /**
-     * Sets wind speed mph.
+     * Sets the sustained wind speed in miles per hour.
      *
-     * @param windSpeedMph the wind speed mph
+     * @param windSpeedMph wind speed in mph
      */
     public void setWindSpeedMph(Integer windSpeedMph) {
         this.windSpeedMph = windSpeedMph;
     }
 
     /**
-     * Gets wind direction.
+     * Returns the cardinal or ordinal wind direction label.
      *
-     * @return the wind direction
+     * @return wind direction string, or null if unavailable
      */
     public String getWindDirection() {
         return windDirection;
     }
 
     /**
-     * Sets wind direction.
+     * Sets the cardinal or ordinal wind direction label.
      *
-     * @param windDirection the wind direction
+     * @param windDirection wind direction string
      */
     public void setWindDirection(String windDirection) {
         this.windDirection = windDirection;
     }
 
     /**
-     * Gets humidity percent.
+     * Returns the relative humidity as a whole percentage.
      *
-     * @return the humidity percent
+     * @return humidity percentage, or null if unavailable
      */
     public Integer getHumidityPercent() {
         return humidityPercent;
     }
 
     /**
-     * Sets humidity percent.
+     * Sets the relative humidity as a whole percentage.
      *
-     * @param humidityPercent the humidity percent
+     * @param humidityPercent humidity percentage
      */
     public void setHumidityPercent(Integer humidityPercent) {
         this.humidityPercent = humidityPercent;
     }
 
     /**
-     * Gets weather condition.
+     * Returns the sky or weather condition summary text.
      *
-     * @return the weather condition
+     * @return weather condition text, or null if unavailable
      */
     public String getWeatherCondition() {
         return weatherCondition;
     }
 
     /**
-     * Sets weather condition.
+     * Sets the sky or weather condition summary text.
      *
-     * @param weatherCondition the weather condition
+     * @param weatherCondition weather condition text
      */
     public void setWeatherCondition(String weatherCondition) {
         this.weatherCondition = weatherCondition;
     }
 
     /**
-     * Gets user.
+     * Returns the User who owns this catch log.
      *
-     * @return the user
+     * @return owning User entity
      */
     public User getUser() {
         return user;
     }
 
     /**
-     * Sets user.
+     * Sets the User who owns this catch log.
      *
-     * @param user the user
+     * @param user owning User entity
      */
     public void setUser(User user) {
         this.user = user;
     }
 
     /**
-     * Gets formatted caught at.
+     * Formats the catch timestamp for JSP display, returning N/A when caughtAt is null.
      *
-     * @return the formatted caught at
+     * @return formatted date and time string, or N/A if unset
      */
     public String getFormattedCaughtAt() {
         if (caughtAt == null) {
@@ -377,6 +379,13 @@ public class CatchLog {
         return caughtAt.format(java.time.format.DateTimeFormatter.ofPattern("MMM dd, yyyy h:mm a"));
     }
 
+    /**
+     * Compares two CatchLog entities by primary key ID, returning false if either
+     * entity is transient (ID equal to 0) so unsaved instances do not falsely match.
+     *
+     * @param o object to compare against
+     * @return true if both are CatchLog instances with matching non-zero IDs
+     */
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
@@ -388,6 +397,12 @@ public class CatchLog {
         return id == catchLog.id;
     }
 
+    /**
+     * Generates a hash consistent with equals using the non-zero ID or class hash
+     * for transient entities.
+     *
+     * @return hash code for this CatchLog
+     */
     @Override
     public int hashCode() {
         return id != 0 ? Objects.hash(id) : getClass().hashCode();

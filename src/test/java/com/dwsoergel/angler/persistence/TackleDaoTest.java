@@ -13,7 +13,10 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * The type Tackle dao test.
+ * Integration tests verifying Hibernate CRUD operations and property queries for
+ * TackleItem entities through GenericDao.
+ * Resets the database with cleandb.sql before each test method so database
+ * state starts from a known baseline.
  */
 class TackleDaoTest {
 
@@ -22,7 +25,8 @@ class TackleDaoTest {
     private final Logger logger = LogManager.getLogger(this.getClass());
 
     /**
-     * Sets up.
+     * Resets the database using cleandb.sql and initializes GenericDao instances
+     * for TackleItem and User prior to each test.
      */
     @BeforeEach
     void setUp() {
@@ -33,7 +37,7 @@ class TackleDaoTest {
     }
 
     /**
-     * Gets all tackle success.
+     * Verifies that querying all tackle items returns a non-null list from the database.
      */
     @Test
     void getAllTackleSuccess() {
@@ -42,7 +46,8 @@ class TackleDaoTest {
     }
 
     /**
-     * Gets tackle by id success.
+     * Verifies that inserting a new TackleItem for a user and looking it up by ID
+     * returns the persisted item with its expected name.
      */
     @Test
     void getTackleByIdSuccess() {
@@ -58,7 +63,8 @@ class TackleDaoTest {
     }
 
     /**
-     * Update tackle success.
+     * Verifies that updating an existing TackleItem's itemName persists the change
+     * when reloaded from the database.
      */
     @Test
     void updateTackleSuccess() {
@@ -77,7 +83,8 @@ class TackleDaoTest {
     }
 
     /**
-     * Delete tackle success.
+     * Verifies that deleting a TackleItem removes the record so subsequent lookups
+     * by ID return null.
      */
     @Test
     void deleteTackleSuccess() {
@@ -93,7 +100,8 @@ class TackleDaoTest {
     }
 
     /**
-     * Verifies that querying by an exact lure type returns matching tackle items.
+     * Verifies that searching by an exact lureType property value returns matching
+     * seeded tackle items such as Wacky Worm under Soft Plastic.
      */
     @Test
     void getTackleByPropertyEqualSuccess() {
@@ -103,7 +111,8 @@ class TackleDaoTest {
     }
 
     /**
-     * Verifies that querying by a partial item name returns matching tackle items.
+     * Verifies that searching by a partial itemName substring returns matching
+     * tackle items without requiring the full item name.
      */
     @Test
     void getTackleByPropertyLikeSuccess() {

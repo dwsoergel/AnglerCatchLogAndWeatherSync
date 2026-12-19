@@ -3686,3 +3686,4 @@ com.fasterxml.jackson.core.JsonParseException: Unexpected character ('n' (code 1
 	at org.apache.maven.surefire.booter.ForkedBooter.invokeProviderInSameClassLoader(ForkedBooter.java:286) [surefire-booter-2.19.jar:2.19]
 	at org.apache.maven.surefire.booter.ForkedBooter.runSuitesInProcess(ForkedBooter.java:240) [surefire-booter-2.19.jar:2.19]
 	at org.apache.maven.surefire.booter.ForkedBooter.main(ForkedBooter.java:121) [surefire-booter-2.19.jar:2.19]
+[DEBUG] 2026-12-19 15:45:39.012 [main] UserDaoTest - Retrieved 2 users.

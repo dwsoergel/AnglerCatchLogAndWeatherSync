@@ -41,6 +41,12 @@ import java.util.List;
 import java.util.Properties;
 import java.util.stream.Collectors;
 
+/**
+ * Handles the Amazon Cognito OAuth2 authorization code callback at /auth,
+ * verifies the returned ID token signature and claims against the user pool JWKS,
+ * provisions or looks up the local User record, and stores the signed-in angler
+ * in the HTTP session.
+ */
 @WebServlet(urlPatterns = {"/auth"})
 public class Auth extends HttpServlet implements PropertiesLoader {
     Properties properties;
@@ -56,6 +62,10 @@ public class Auth extends HttpServlet implements PropertiesLoader {
     private final Logger logger = LogManager.getLogger(this.getClass());
     private final GenericDao<User> userDao = new GenericDao<>(User.class);
 
+    /**
+     * Loads Cognito configuration properties and downloads the user pool JWKS
+     * public keys once when the servlet initializes.
+     */
     @Override
     public void init() throws ServletException {
         super.init();
@@ -64,8 +74,12 @@ public class Auth extends HttpServlet implements PropertiesLoader {
     }
 
     /**
-     * Gets the auth code from Cognito, exchanges it for tokens, verifies the JWT,
-     * finds or creates the local User, and stores it in the HTTP session.
+     * Exchanges the authorization code received from Cognito for tokens, validates
+     * the ID token, ensures a matching local User exists, saves the user in the
+     * session, and redirects to /home whether authentication succeeds or logs an error.
+     *
+     * @param req HTTP request containing the Cognito authorization code query parameter
+     * @param resp HTTP response used to redirect back to the application home view
      */
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
@@ -110,7 +124,11 @@ public class Auth extends HttpServlet implements PropertiesLoader {
     }
 
     /**
-     * Sends the request for a token to Cognito and maps the response.
+     * Posts the token exchange request to the Cognito token endpoint and
+     * deserializes the JSON payload into a TokenResponse.
+     *
+     * @param authRequest prepared POST request carrying the authorization code and client credentials
+     * @return deserialized TokenResponse containing tokens returned by Cognito
      */
     private TokenResponse getToken(HttpRequest authRequest) throws IOException, InterruptedException {
         HttpClient client = HttpClient.newHttpClient();
@@ -127,7 +145,11 @@ public class Auth extends HttpServlet implements PropertiesLoader {
     }
 
     /**
-     * Verifies the Cognito ID token using JWKS and returns the decoded JWT.
+     * Reconstructs the matching RSA public key from cached JWKS keys and verifies
+     * the Cognito ID token signature, issuer URL, and token_use claim.
+     *
+     * @param tokenResponse token payload whose ID token needs cryptographic verification
+     * @return verified DecodedJWT containing authenticated user claims
      */
     private DecodedJWT validate(TokenResponse tokenResponse) throws IOException {
         ObjectMapper mapper = new ObjectMapper();
@@ -172,7 +194,11 @@ public class Auth extends HttpServlet implements PropertiesLoader {
     }
 
     /**
-     * Builds the OAuth2 authorization code token request.
+     * Builds the form-encoded OAuth2 authorization_code request for Cognito,
+     * adding Basic authentication when a confidential client secret is configured.
+     *
+     * @param authCode short-lived authorization code returned from Cognito login
+     * @return configured HTTP POST request for token exchange
      */
     private HttpRequest buildAuthRequest(String authCode) {
         HashMap<String, String> parameters = new HashMap<>();
@@ -200,7 +226,8 @@ public class Auth extends HttpServlet implements PropertiesLoader {
     }
 
     /**
-     * Downloads and parses the JWKS public keys for the Cognito User Pool.
+     * Fetches the Cognito user pool JSON Web Key Set from AWS and parses it so
+     * token signatures can be verified without repeated network calls per login.
      */
     private void loadKey() {
         ObjectMapper mapper = new ObjectMapper();
@@ -220,7 +247,8 @@ public class Auth extends HttpServlet implements PropertiesLoader {
     }
 
     /**
-     * Reads Cognito properties from cognito.properties and allows AWS env var override for redirectURL.
+     * Reads Cognito client, pool, and endpoint settings from cognito.properties,
+     * allowing the COGNITO_REDIRECT_URL environment variable to override the callback URL.
      */
     private void loadProperties() {
         try {
@@ -245,7 +273,11 @@ public class Auth extends HttpServlet implements PropertiesLoader {
     }
 
     /**
-     * Looks up an existing User by username using GenericDao property query.
+     * Queries the database by exact username via GenericDao to locate an existing
+     * local user account before inserting a new one.
+     *
+     * @param username Cognito username or fallback email identifier
+     * @return matching User entity, or null if no account exists yet
      */
     private User findUserByUsername(String username) {
         if (username == null || username.isBlank()) {

@@ -6,7 +6,11 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The type User.
+ * JPA entity mapped to the users table representing an angler account linked to
+ * Cognito authentication and owning one-to-many collections of CatchLog and
+ * TackleItem records.
+ * Child collections cascade lifecycle operations and remove orphaned children,
+ * while helper methods keep both sides of each bidirectional association in sync.
  */
 @Entity
 @Table(name = "users")
@@ -34,17 +38,17 @@ public class User {
     private List<TackleItem> tackleItems = new ArrayList<>();
 
     /**
-     * Instantiates a new User.
+     * Creates an empty User instance for Hibernate.
      */
     public User() {
 
     }
 
     /**
-     * Instantiates a new User.
+     * Creates a User with required username and email address.
      *
-     * @param username the username
-     * @param email    the email
+     * @param username unique angler username
+     * @param email contact or login email address
      */
     public User(String username, String email) {
         this.username = username;
@@ -52,20 +56,22 @@ public class User {
     }
 
     /**
-     * Add catch log.
+     * Adds a CatchLog to this user's collection and sets its back-reference to
+     * this User so both sides of the relationship stay consistent.
      *
-     * @param catchLog the catch log
+     * @param catchLog catch log to associate with this user
      */
-// Helper methods for Relationship 1 (CatchLogs)
+    // Helper methods for Relationship 1 (CatchLogs)
     public void addCatchLog(CatchLog catchLog) {
         catchLogs.add(catchLog);
         catchLog.setUser(this);
     }
 
     /**
-     * Remove catch log.
+     * Removes a CatchLog from this user's collection and clears its back-reference
+     * to this User.
      *
-     * @param catchLog the catch log
+     * @param catchLog catch log to detach from this user
      */
     public void removeCatchLog(CatchLog catchLog) {
         catchLogs.remove(catchLog);
@@ -73,20 +79,22 @@ public class User {
     }
 
     /**
-     * Add tackle item.
+     * Adds a TackleItem to this user's collection and sets its back-reference to
+     * this User so both sides of the relationship stay consistent.
      *
-     * @param tackleItem the tackle item
+     * @param tackleItem tackle item to associate with this user
      */
-// Helper methods for Relationship 2 (TackleItems)
+    // Helper methods for Relationship 2 (TackleItems)
     public void addTackleItem(TackleItem tackleItem) {
         tackleItems.add(tackleItem);
         tackleItem.setUser(this);
     }
 
     /**
-     * Remove tackle item.
+     * Removes a TackleItem from this user's collection and clears its back-reference
+     * to this User.
      *
-     * @param tackleItem the tackle item
+     * @param tackleItem tackle item to detach from this user
      */
     public void removeTackleItem(TackleItem tackleItem) {
         tackleItems.remove(tackleItem);
@@ -94,113 +102,118 @@ public class User {
     }
 
     /**
-     * Gets id.
+     * Returns the primary key ID of the user.
      *
-     * @return the id
+     * @return database identifier
      */
     public int getId() {
         return id;
     }
 
     /**
-     * Sets id.
+     * Sets the primary key ID of the user.
      *
-     * @param id the id
+     * @param id database identifier
      */
     public void setId(int id) {
         this.id = id;
     }
 
     /**
-     * Gets cognito sub.
+     * Returns the unique Amazon Cognito subject identifier linked to this user.
      *
-     * @return the cognito sub
+     * @return Cognito sub identifier, or null if unlinked
      */
     public String getCognitoSub() {
         return cognitoSub;
     }
 
     /**
-     * Sets cognito sub.
+     * Sets the unique Amazon Cognito subject identifier linked to this user.
      *
-     * @param cognitoSub the cognito sub
+     * @param cognitoSub Cognito sub identifier
      */
     public void setCognitoSub(String cognitoSub) {
         this.cognitoSub = cognitoSub;
     }
 
     /**
-     * Gets username.
+     * Returns the unique username for this angler.
      *
-     * @return the username
+     * @return username string
      */
     public String getUsername() {
         return username;
     }
 
     /**
-     * Sets username.
+     * Sets the unique username for this angler.
      *
-     * @param username the username
+     * @param username username string
      */
     public void setUsername(String username) {
         this.username = username;
     }
 
     /**
-     * Gets email.
+     * Returns the email address associated with this user.
      *
-     * @return the email
+     * @return email address
      */
     public String getEmail() {
         return email;
     }
 
     /**
-     * Sets email.
+     * Sets the email address associated with this user.
      *
-     * @param email the email
+     * @param email email address
      */
     public void setEmail(String email) {
         this.email = email;
     }
 
     /**
-     * Gets catch logs.
+     * Returns the list of catch logs belonging to this user.
      *
-     * @return the catch logs
+     * @return list of CatchLog entities
      */
     public List<CatchLog> getCatchLogs() {
         return catchLogs;
     }
 
     /**
-     * Sets catch logs.
+     * Replaces the list of catch logs belonging to this user.
      *
-     * @param catchLogs the catch logs
+     * @param catchLogs list of CatchLog entities
      */
     public void setCatchLogs(List<CatchLog> catchLogs) {
         this.catchLogs = catchLogs;
     }
 
     /**
-     * Gets tackle items.
+     * Returns the list of tackle items belonging to this user.
      *
-     * @return the tackle items
+     * @return list of TackleItem entities
      */
     public List<TackleItem> getTackleItems() {
         return tackleItems;
     }
 
     /**
-     * Sets tackle items.
+     * Replaces the list of tackle items belonging to this user.
      *
-     * @param tackleItems the tackle items
+     * @param tackleItems list of TackleItem entities
      */
     public void setTackleItems(List<TackleItem> tackleItems) {
         this.tackleItems = tackleItems;
     }
 
+    /**
+     * Returns a readable summary containing the user ID, username, and email.
+     *
+     * @return string representation of the User
+     */
     @Override
     public String toString() {
         return "User{" +

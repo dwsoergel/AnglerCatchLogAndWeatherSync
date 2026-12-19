@@ -5,7 +5,8 @@ import jakarta.persistence.*;
 import java.util.Objects;
 
 /**
- * The type Tackle item.
+ * JPA entity mapped to the tackle_items table representing a fishing lure or
+ * tackle piece associated with a specific User account.
  */
 @Entity(name = "TackleItem")
 @Table(name = "tackle_items")
@@ -26,17 +27,17 @@ public class TackleItem {
     private User user;
 
     /**
-     * Instantiates a new Tackle item.
+     * Creates an empty TackleItem instance for Hibernate.
      */
     public TackleItem() {
     }
 
     /**
-     * Instantiates a new Tackle item.
+     * Creates a TackleItem with a name, lure category, and owning angler.
      *
-     * @param itemName the item name
-     * @param lureType the lure type
-     * @param user     the user
+     * @param itemName tackle item or lure name
+     * @param lureType lure category or style
+     * @param user angler who owns the tackle item
      */
     public TackleItem(String itemName, String lureType, User user) {
         this.itemName = itemName;
@@ -45,77 +46,83 @@ public class TackleItem {
     }
 
     /**
-     * Gets id.
+     * Returns the primary key ID of the tackle item.
      *
-     * @return the id
+     * @return database identifier
      */
     public int getId() {
         return id;
     }
 
     /**
-     * Sets id.
+     * Sets the primary key ID of the tackle item.
      *
-     * @param id the id
+     * @param id database identifier
      */
     public void setId(int id) {
         this.id = id;
     }
 
     /**
-     * Gets item name.
+     * Returns the name of the tackle item or lure.
      *
-     * @return the item name
+     * @return tackle item name
      */
     public String getItemName() {
         return itemName;
     }
 
     /**
-     * Sets item name.
+     * Sets the name of the tackle item or lure.
      *
-     * @param itemName the item name
+     * @param itemName tackle item name
      */
     public void setItemName(String itemName) {
         this.itemName = itemName;
     }
 
     /**
-     * Gets lure type.
+     * Returns the lure type or category.
      *
-     * @return the lure type
+     * @return lure type
      */
     public String getLureType() {
         return lureType;
     }
 
     /**
-     * Sets lure type.
+     * Sets the lure type or category.
      *
-     * @param lureType the lure type
+     * @param lureType lure type
      */
     public void setLureType(String lureType) {
         this.lureType = lureType;
     }
 
     /**
-     * Gets user.
+     * Returns the User who owns this tackle item.
      *
-     * @return the user
+     * @return owning User entity
      */
     public User getUser() {
         return user;
     }
 
     /**
-     * Sets user.
+     * Sets the User who owns this tackle item.
      *
-     * @param user the user
+     * @param user owning User entity
      */
     public void setUser(User user) {
         this.user = user;
     }
 
+    /**
+     * Compares two TackleItem instances based on itemName and lureType.
+     *
+     * @param o object to compare against
+     * @return true if itemName and lureType are equal
+     */
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
@@ -125,6 +132,11 @@ public class TackleItem {
                 Objects.equals(lureType, tackleItem.lureType);
     }
 
+    /**
+     * Computes the hash code from itemName and lureType to match equals.
+     *
+     * @return hash code for this TackleItem
+     */
     @Override
     public int hashCode() {
         return Objects.hash(itemName, lureType);

@@ -20,7 +20,11 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import java.util.List;
 
 /**
- * Client service for consuming the external Xweather Conditions API.
+ * Client service that queries the external Xweather Conditions API for current
+ * or timestamp-specific weather observations and maps them into separate typed
+ * weather fields rather than combined display strings.
+ * Credentials are resolved once at class startup from the XWEATHER_API_KEY
+ * environment variable or xweather.properties, and missing JSON fields stay null.
  */
 public class XweatherClient {
     private static final String BASE_URL = "https://data.api.xweather.com/conditions/";
@@ -31,80 +35,94 @@ public class XweatherClient {
     private final ObjectMapper objectMapper = new ObjectMapper();
 
     /**
-     * Structured meteorological data returned from Xweather with separate typed measurements.
+     * Data transfer object holding individual typed meteorological values parsed
+     * from an Xweather observation period so downstream code can format or store
+     * each measurement independently.
      */
     public static class WeatherData {
+        /** Air temperature in degrees Fahrenheit. */
         public Double temperatureF;
+        /** Barometric pressure in inches of mercury. */
         public Double pressureInHg;
+        /** Wind speed in miles per hour. */
         public Integer windSpeedMph;
+        /** Wind direction label, such as NW or SSE. */
         public String windDirection;
+        /** Relative humidity as a whole percentage. */
         public Integer humidityPercent;
+        /** Short weather or sky condition description. */
         public String weatherCondition;
     }
 
     /**
-     * Top-level JSON response wrapper returned by the Xweather Conditions API.
+     * Top-level JSON structure returned by the Xweather Conditions API, supporting
+     * both array and single-object representations for response entries.
      */
     @JsonIgnoreProperties(ignoreUnknown = true)
     private static class XweatherResponse {
-        /** Indicates whether the Xweather API request succeeded. */
+        /** True when Xweather reports the request succeeded. */
         public boolean success;
 
-        /** List of location weather results; accepts a single object or an array. */
+        /** Location weather entries returned by Xweather. */
         @JsonFormat(with = JsonFormat.Feature.ACCEPT_SINGLE_VALUE_AS_ARRAY)
         public List<ResponseItem> response;
     }
 
     /**
-     * Represents a single location result entry inside the Xweather response array.
+     * Represents a single location result within the Xweather response payload,
+     * allowing periods to be deserialized from either a JSON array or object.
      */
     @JsonIgnoreProperties(ignoreUnknown = true)
     private static class ResponseItem {
-        /** Time-period weather observations for the location; accepts a single object or an array. */
+        /** Observation periods for the matched location. */
         @JsonFormat(with = JsonFormat.Feature.ACCEPT_SINGLE_VALUE_AS_ARRAY)
         public List<Period> periods;
     }
 
     /**
-     * Represents the meteorological measurements for a specific Xweather observation period.
+     * Maps raw weather measurement fields from a single Xweather observation period,
+     * ignoring unrecognized fields from the API payload.
      */
     @JsonIgnoreProperties(ignoreUnknown = true)
     private static class Period {
-        /** Ambient air temperature in degrees Fahrenheit. */
+        /** Ambient temperature in degrees Fahrenheit. */
         public Double tempF;
 
-        /** Barometric pressure in inches of mercury (inHg). */
+        /** Barometric pressure in inches of mercury. */
         public Double pressureIN;
 
         /** Wind speed in miles per hour. */
         public Integer windSpeedMPH;
 
-        /** Compass direction of the wind (for example, "NW" or "SSE"). */
+        /** Compass wind direction string. */
         public String windDir;
 
-        /** Relative humidity percentage (0-100). */
+        /** Relative humidity percentage. */
         public Integer humidity;
 
-        /** Short textual summary of sky and weather conditions (for example, "Partly Cloudy"). */
+        /** Weather condition summary text. */
         public String weather;
     }
 
     /**
-     * Fetch current weather conditions for a coordinate pair or city/zip query.
+     * Fetches current weather conditions for a coordinate pair or location query
+     * without specifying a historical or target timestamp.
      *
-     * @param locationQuery latitude,longitude or city/zip string
-     * @return populated WeatherData object, or null if unavailable
+     * @param locationQuery latitude and longitude pair or place/postal query
+     * @return populated WeatherData object, or null if unavailable or invalid
      */
     public WeatherData getCurrentConditions(String locationQuery) {
         return getConditionsForDateTime(locationQuery, null);
     }
 
     /**
-     * Fetch weather conditions for a location at a specific catch date/time.
+     * Fetches weather conditions for a location query at an optional catch
+     * timestamp, returning null if the query is blank or the startup API key is
+     * missing or malformed.
      *
-     * @param locationQuery latitude,longitude or city/zip string
-     * @param caughtAt      the catch timestamp (or null for current weather)
-     * @return populated WeatherData object, or null if unavailable
+     * @param locationQuery latitude and longitude pair or place/postal query
+     * @param caughtAt catch timestamp formatted for the Xweather for parameter, or null for current weather
+     * @return populated WeatherData object, or null if the call fails or returns no data
      */
     public WeatherData getConditionsForDateTime(String locationQuery, LocalDateTime caughtAt) {
         if (locationQuery == null || locationQuery.isBlank() || API_KEY == null || !API_KEY.contains("_")) {
@@ -130,7 +148,15 @@ public class XweatherClient {
     }
 
     /**
-     * Execute a single HTTP GET request against Xweather Conditions.
+     * Sends the HTTP GET request to Xweather with client credentials and optional
+     * timestamp, parsing the JSON response body when HTTP status is 200 OK.
+     *
+     * @param client JAX-RS HTTP client used for the request
+     * @param targetUrl encoded Xweather conditions endpoint URL
+     * @param clientId Xweather client ID extracted from API_KEY
+     * @param clientSecret Xweather client secret extracted from API_KEY
+     * @param targetTime optional observation timestamp
+     * @return parsed WeatherData, or null if the HTTP request or JSON parsing fails
      */
     private WeatherData executeRequest(Client client, String targetUrl, String clientId,
                                        String clientSecret, LocalDateTime targetTime) {
@@ -160,7 +186,10 @@ public class XweatherClient {
     }
 
     /**
-     * Resolve the Xweather API key once at startup from environment variables or xweather.properties.
+     * Reads the Xweather clientId_clientSecret key once during class initialization
+     * from the XWEATHER_API_KEY environment variable or xweather.properties on the classpath.
+     *
+     * @return trimmed API key string, or null if unconfigured
      */
     private static String resolveApiKeyAtStartup() {
         String envKey = System.getenv("XWEATHER_API_KEY");
@@ -182,10 +211,12 @@ public class XweatherClient {
     }
 
     /**
-     * Parse the Xweather JSON payload into a WeatherData DTO using Jackson POJO mapping.
+     * Parses raw Xweather JSON into a WeatherData DTO using Jackson, leaving any
+     * omitted observation fields as null and returning null if the API reported
+     * failure, lacked period entries, or sent malformed JSON.
      *
-     * @param jsonBody raw JSON response body
-     * @return parsed WeatherData with separate typed fields, or null if parsing fails
+     * @param jsonBody raw JSON string returned by Xweather
+     * @return populated WeatherData DTO, or null if unsuccessful or unparseable
      */
     WeatherData parseWeatherResponse(String jsonBody) {
         // Removed private keyword here so that XweatherClientTest can call it directly

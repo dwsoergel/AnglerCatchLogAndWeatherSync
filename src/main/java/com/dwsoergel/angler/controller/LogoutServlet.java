@@ -8,11 +8,19 @@ import javax.servlet.http.HttpSession;
 import java.io.IOException;
 
 /**
- * Invalidates the current user session and redirects to the login page.
+ * Servlet controller mapped to /logout that ends the current user's HTTP
+ * session and redirects to /login so session state is cleared on sign-out.
  */
 @WebServlet("/logout")
 public class LogoutServlet extends HttpServlet {
 
+    /**
+     * Invalidates the active HTTP session if present and redirects the browser
+     * to the application login route.
+     *
+     * @param req incoming HTTP GET request to /logout
+     * @param resp HTTP response used to redirect to /login
+     */
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         HttpSession session = req.getSession(false);

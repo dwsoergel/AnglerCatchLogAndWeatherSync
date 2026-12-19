@@ -16,7 +16,9 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * REST and application service for managing catch logs with Xweather synchronization.
+ * REST resource and application service mapped to /catches that validates catch
+ * log payloads, synchronizes weather conditions from Xweather when coordinates
+ * and timestamps warrant it, and persists CatchLog records through GenericDao.
  */
 @Path("/catches")
 @Produces(MediaType.APPLICATION_JSON)
@@ -28,51 +30,34 @@ public class CatchLogService {
     private final XweatherClient weatherClient = new XweatherClient();
 
     /**
-     * Request payload for creating or updating a catch log.
+     * Request payload DTO carrying submitted catch fields for creation or update
+     * operations from servlets or REST clients.
      */
     public static class CatchLogRequest {
-        /**
-         * The User id.
-         */
+        /** Identifier of the User who owns the catch log. */
         public Integer userId;
-        /**
-         * The Species.
-         */
+        /** Caught fish species name. */
         public String species;
-        /**
-         * The Weight.
-         */
+        /** Catch weight in pounds. */
         public Double weight;
-        /**
-         * The Length in.
-         */
+        /** Catch length in inches. */
         public Double lengthIn;
-        /**
-         * The Lure used.
-         */
+        /** Lure or tackle used to land the catch. */
         public String lureUsed;
-        /**
-         * The Latitude.
-         */
+        /** Latitude coordinate in decimal degrees. */
         public Double latitude;
-        /**
-         * The Longitude.
-         */
+        /** Longitude coordinate in decimal degrees. */
         public Double longitude;
-        /**
-         * The Caught at.
-         */
+        /** ISO-style date-time string from form or API input, or blank for current time. */
         public String caughtAt;
-        /**
-         * The Notes.
-         */
+        /** Optional angler notes for the catch. */
         public String notes;
     }
 
     /**
-     * Retrieve all catch logs.
+     * Returns all persisted CatchLog records across the application.
      *
-     * @return list of catch logs
+     * @return list of all CatchLog entities
      */
     @GET
     public List<CatchLog> getAllCatchLogs() {
@@ -80,10 +65,11 @@ public class CatchLogService {
     }
 
     /**
-     * Retrieve a catch log by ID.
+     * Retrieves a single CatchLog by primary key ID, returning HTTP 404 Not Found
+     * when no matching record exists.
      *
-     * @param id the catch log ID
-     * @return HTTP response containing the catch log
+     * @param id primary key ID of the requested catch log
+     * @return HTTP 200 response with the CatchLog entity, or HTTP 404 if not found
      */
     @GET
     @Path("/{id}")
@@ -98,10 +84,12 @@ public class CatchLogService {
     }
 
     /**
-     * Create a new catch log and automatically attach Xweather conditions.
+     * Validates a new catch request, verifies the referenced angler exists, fetches
+     * weather data when coordinates are provided, inserts the CatchLog, and returns
+     * HTTP 201 Created with the saved entity.
      *
-     * @param req the catch log request payload
-     * @return HTTP response containing the newly created catch log
+     * @param req incoming catch log payload
+     * @return HTTP 201 response with created CatchLog, or HTTP 400 or 404 on invalid input or missing user
      */
     @POST
     public Response createCatchLog(CatchLogRequest req) {
@@ -137,11 +125,12 @@ public class CatchLogService {
     }
 
     /**
-     * Update an existing catch log.
+     * Updates an existing CatchLog after validating input fields and date format,
+     * refreshing Xweather conditions only when coordinates or catch timestamp changed.
      *
-     * @param id  the catch log ID
-     * @param req the updated catch log payload
-     * @return HTTP response containing the updated catch log
+     * @param id primary key ID of the catch log to update
+     * @param req updated catch log fields
+     * @return HTTP 200 response with updated CatchLog, or HTTP 400 or 404 if invalid or missing
      */
     @PUT
     @Path("/{id}")
@@ -181,7 +170,11 @@ public class CatchLogService {
     }
 
     /**
-     * Parses the catch timestamp, returning null and logging a warning if the format is invalid.
+     * Parses a catch timestamp string safely, returning null and logging a warning
+     * when the string cannot be parsed as a valid date-time.
+     *
+     * @param caughtAtStr raw date-time string or blank input
+     * @return resolved LocalDateTime (defaulting to current time when blank), or null if invalid
      */
     private LocalDateTime resolveCaughtAt(String caughtAtStr) {
         try {
@@ -193,10 +186,11 @@ public class CatchLogService {
     }
 
     /**
-     * Delete an existing catch log.
+     * Deletes an existing CatchLog by ID without deleting its owning User,
+     * returning HTTP 404 Not Found if the catch log does not exist.
      *
-     * @param id the catch log ID
-     * @return HTTP response indicating deletion result
+     * @param id primary key ID of the catch log to delete
+     * @return HTTP 204 No Content on success, or HTTP 404 if not found
      */
     @DELETE
     @Path("/{id}")
@@ -214,7 +208,13 @@ public class CatchLogService {
     }
 
     /**
-     * Fetch weather conditions from Xweather for the given coordinates and catch timestamp.
+     * Requests Xweather conditions for the specified coordinates and timestamp,
+     * returning null when either latitude or longitude is missing.
+     *
+     * @param latitude catch latitude in decimal degrees
+     * @param longitude catch longitude in decimal degrees
+     * @param caughtAt timestamp used for weather lookup
+     * @return WeatherData returned by XweatherClient, or null if coordinates are incomplete
      */
     private WeatherData fetchWeatherForCoordinates(Double latitude, Double longitude, LocalDateTime caughtAt) {
         if (latitude == null || longitude == null) {
@@ -225,8 +225,12 @@ public class CatchLogService {
     }
 
     /**
-     * Parses the HTML datetime-local string into a LocalDateTime.
-     * Blank or missing values default to the current time; invalid formats throw an exception.
+     * Converts a datetime-local string into a LocalDateTime, defaulting blank or
+     * null input to the current date-time and throwing DateTimeParseException on
+     * malformed strings.
+     *
+     * @param caughtAtStr date-time string to parse
+     * @return parsed LocalDateTime or current local time if blank
      */
     private LocalDateTime parseCaughtAt(String caughtAtStr) {
         if (caughtAtStr == null || caughtAtStr.isBlank()) {
@@ -236,7 +240,10 @@ public class CatchLogService {
     }
 
     /**
-     * Builds the standard 400 Bad Request response for invalid catch date formats.
+     * Creates a consistent HTTP 400 Bad Request response explaining the expected
+     * catch date-time format.
+     *
+     * @return HTTP 400 response with formatting guidance
      */
     private Response invalidDateResponse() {
         return Response.status(Response.Status.BAD_REQUEST)
@@ -245,7 +252,13 @@ public class CatchLogService {
     }
 
     /**
-     * Map optional catch and weather fields onto CatchLog.
+     * Copies optional catch attributes onto CatchLog and applies fetched weather
+     * measurements whenever a non-null WeatherData result is supplied.
+     *
+     * @param catchLog target CatchLog entity being populated
+     * @param req source request payload
+     * @param parsedCaughtAt resolved catch timestamp
+     * @param weather fetched weather measurements, or null if skipped or unavailable
      */
     private void applyExtraFields(CatchLog catchLog, CatchLogRequest req, LocalDateTime parsedCaughtAt, WeatherData weather) {
         catchLog.setLengthIn(req.lengthIn != null ? req.lengthIn : 0.0);
@@ -266,10 +279,12 @@ public class CatchLogService {
     }
 
     /**
-     * Gets catches for user using a Hibernate property query instead of loading all catches.
+     * Fetches all CatchLog records belonging to a specific user via a property
+     * equality query on GenericDao, returning an empty list if the user ID does
+     * not match an existing User.
      *
-     * @param userId the user id
-     * @return the catches for user
+     * @param userId primary key ID of the target angler
+     * @return list of CatchLog records owned by the user, or an empty list
      */
     public List<CatchLog> getCatchesForUser(int userId) {
         User angler = userDao.getById(userId);
@@ -280,13 +295,15 @@ public class CatchLogService {
     }
 
     /**
-     * Determines whether the catch date/time or coordinates changed compared to the saved record.
+     * Checks whether catch timestamp, latitude, or longitude changed from the
+     * existing saved record so redundant external weather calls are avoided on edits
+     * that only change notes, species, weight, length, or lure.
      *
-     * @param existing    the currently saved catch log
-     * @param newLat      the incoming latitude
-     * @param newLon      the incoming longitude
-     * @param newCaughtAt the incoming catch timestamp
-     * @return true if caughtAt, latitude, or longitude changed; false otherwise
+     * @param existing persisted CatchLog prior to update
+     * @param newLat updated latitude value
+     * @param newLon updated longitude value
+     * @param newCaughtAt updated catch timestamp
+     * @return true if location or catch timestamp changed, false otherwise
      */
     private boolean shouldRefreshWeather(CatchLog existing, Double newLat, Double newLon, LocalDateTime newCaughtAt) {
         return !Objects.equals(existing.getCaughtAt(), newCaughtAt)
@@ -295,10 +312,11 @@ public class CatchLogService {
     }
 
     /**
-     * Validates required fields, numeric bounds, and coordinate ranges for a catch log request.
+     * Validates required angler ID, species, non-negative finite measurements, and
+     * paired latitude/longitude bounds for a catch creation or update request.
      *
-     * @param req the incoming request payload
-     * @return a validation error message if invalid, or null if the request is valid
+     * @param req incoming catch log request payload
+     * @return error message describing the first invalid field, or null if valid
      */
     private String validateCatchRequest(CatchLogRequest req) {
         if (req == null) {

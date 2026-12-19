@@ -3,7 +3,9 @@ package com.dwsoergel.angler.auth;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 /**
- * The type Keys item.
+ * Represents a single JSON Web Key entry inside a Cognito JWKS response,
+ * carrying the RSA modulus, exponent, algorithm, and key ID needed to
+ * reconstruct an RSAPublicKey for JWT signature verification.
  */
 public class KeysItem{
 
@@ -26,54 +28,54 @@ public class KeysItem{
 	private String N;
 
 	/**
-	 * Get kty string.
+	 * Returns the cryptographic key type family, such as RSA.
 	 *
-	 * @return the string
+	 * @return the key type string
 	 */
 	public String getKty(){
 		return kty;
 	}
 
 	/**
-	 * Get e string.
+	 * Returns the Base64URL-encoded RSA public exponent used to build the public key.
 	 *
-	 * @return the string
+	 * @return the encoded public exponent string
 	 */
 	public String getE(){
 		return E;
 	}
 
 	/**
-	 * Get use string.
+	 * Returns the intended key usage, typically sig for signature verification.
 	 *
-	 * @return the string
+	 * @return the key usage indicator
 	 */
 	public String getUse(){
 		return use;
 	}
 
 	/**
-	 * Get kid string.
+	 * Returns the unique key ID used to match this key against a JWT header.
 	 *
-	 * @return the string
+	 * @return the key ID string
 	 */
 	public String getKid(){
 		return kid;
 	}
 
 	/**
-	 * Get alg string.
+	 * Returns the signing algorithm intended for use with this key, such as RS256.
 	 *
-	 * @return the string
+	 * @return the algorithm identifier
 	 */
 	public String getAlg(){
 		return alg;
 	}
 
 	/**
-	 * Get n string.
+	 * Returns the Base64URL-encoded RSA modulus used to reconstruct the public key.
 	 *
-	 * @return the string
+	 * @return the encoded modulus string
 	 */
 	public String getN(){
 		return N;

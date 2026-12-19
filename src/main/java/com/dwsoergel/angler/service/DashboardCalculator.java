@@ -11,26 +11,27 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
- * Pure calculation helper for computing dashboard summary statistics and filter options
- * from a list of catch logs.
+ * Stateless calculation helper used by HomeServlet to compute catch summary
+ * metrics and sorted distinct filter dropdown options from a collection of
+ * CatchLog entries without mutating data or accessing the database directly.
  */
 public class DashboardCalculator {
 
     /**
-     * Returns the total number of catches in the given list.
+     * Counts the total number of catch logs in the supplied list.
      *
-     * @param catches the list of catch logs to count
-     * @return total count, or 0 if the list is null or empty
+     * @param catches catch logs to count
+     * @return number of entries in catches, or 0 if null or empty
      */
     public int calculateTotalCatches(List<CatchLog> catches) {
         return catches == null ? 0 : catches.size();
     }
 
     /**
-     * Finds the heaviest catch in the given list.
+     * Identifies the catch log with the greatest weight in pounds.
      *
-     * @param catches the list of catch logs to evaluate
-     * @return the CatchLog with the highest weight, or null if none exist
+     * @param catches catch logs to evaluate
+     * @return heaviest CatchLog entry, or null if the list is null or empty
      */
     public CatchLog findPersonalBest(List<CatchLog> catches) {
         if (catches == null || catches.isEmpty()) {
@@ -43,10 +44,11 @@ public class DashboardCalculator {
     }
 
     /**
-     * Determines the most frequently used lure across the given catches.
+     * Finds the most frequently recorded non-blank lure name across the supplied
+     * catch logs, returning N/A when no lures are present.
      *
-     * @param catches the list of catch logs to evaluate
-     * @return the most common lure name, or "N/A" if no lures are recorded
+     * @param catches catch logs to inspect for lure usage
+     * @return most common trimmed lure name, or N/A if none exist
      */
     public String findFavoriteLure(List<CatchLog> catches) {
         if (catches == null || catches.isEmpty()) {
@@ -65,27 +67,34 @@ public class DashboardCalculator {
     }
 
     /**
-     * Builds a sorted, distinct list of species names for the dashboard filter dropdown.
+     * Builds a deduplicated, alphabetically sorted list of non-blank species names
+     * from the provided catch logs for the dashboard species filter.
      *
-     * @param catches the list of catch logs
-     * @return sorted list of non-blank species names
+     * @param catches catch logs from which species names are extracted
+     * @return sorted list of distinct species names
      */
     public List<String> getSpeciesOptions(List<CatchLog> catches) {
         return extractDistinctSortedOptions(catches, CatchLog::getSpecies);
     }
 
     /**
-     * Builds a sorted, distinct list of lure names for the dashboard filter dropdown.
+     * Builds a deduplicated, alphabetically sorted list of non-blank lure names
+     * from the provided catch logs for the dashboard lure filter.
      *
-     * @param catches the list of catch logs
-     * @return sorted list of non-blank lure names
+     * @param catches catch logs from which lure names are extracted
+     * @return sorted list of distinct lure names
      */
     public List<String> getLureOptions(List<CatchLog> catches) {
         return extractDistinctSortedOptions(catches, CatchLog::getLureUsed);
     }
 
     /**
-     * Extracts non-blank, trimmed, distinct, alphabetically sorted values from a list of catches.
+     * Extracts trimmed, non-blank string values using the given field extractor,
+     * removes duplicates, and sorts them alphabetically.
+     *
+     * @param catches catch logs to scan
+     * @param extractor function reading a string field from each CatchLog
+     * @return sorted list of distinct non-blank strings, or an empty list if none exist
      */
     private List<String> extractDistinctSortedOptions(List<CatchLog> catches, Function<CatchLog, String> extractor) {
         if (catches == null || catches.isEmpty()) {

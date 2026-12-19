@@ -12,18 +12,28 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Unit tests for DashboardCalculator summary statistics and filter option builders.
+ * Unit tests verifying DashboardCalculator summary metrics, personal-best
+ * selection, favorite-lure frequency counting, and distinct sorted filter
+ * option extraction across populated, empty, and null catch lists.
  */
 class DashboardCalculatorTest {
     private DashboardCalculator calculator;
     private User testUser;
 
+    /**
+     * Initializes a fresh DashboardCalculator instance and a shared test User
+     * before each test method runs.
+     */
     @BeforeEach
     void setUp() {
         calculator = new DashboardCalculator();
         testUser = new User();
     }
 
+    /**
+     * Verifies that calculateTotalCatches returns the exact item count for a
+     * non-empty list and safely returns 0 for an empty list or null input.
+     */
     @Test
     void calculateTotalCatchesHandlesNormalAndEmptyLists() {
         CatchLog c1 = new CatchLog("Largemouth Bass", 3.5, testUser);
@@ -34,6 +44,10 @@ class DashboardCalculatorTest {
         assertEquals(0, calculator.calculateTotalCatches(null));
     }
 
+    /**
+     * Verifies that findPersonalBest selects the CatchLog with the highest weight
+     * from a list of multiple catches.
+     */
     @Test
     void findPersonalBestReturnsHeaviestCatch() {
         CatchLog c1 = new CatchLog("Largemouth Bass", 3.5, testUser);
@@ -47,12 +61,21 @@ class DashboardCalculatorTest {
         assertEquals(8.4, best.getWeight());
     }
 
+    /**
+     * Verifies that findPersonalBest returns null rather than throwing when given
+     * an empty list or null.
+     */
     @Test
     void findPersonalBestReturnsNullWhenEmpty() {
         assertNull(calculator.findPersonalBest(Collections.emptyList()));
         assertNull(calculator.findPersonalBest(null));
     }
 
+    /**
+     * Verifies that findFavoriteLure picks the most frequently used non-blank
+     * lure, ignores blank or whitespace-only entries, and falls back to N/A
+     * when no lures are present.
+     */
     @Test
     void findFavoriteLureReturnsMostFrequentNonBlankLure() {
         CatchLog c1 = new CatchLog("Bass", 3.0, testUser);
@@ -68,6 +91,10 @@ class DashboardCalculatorTest {
         assertEquals("N/A", calculator.findFavoriteLure(Collections.emptyList()));
     }
 
+    /**
+     * Verifies that getSpeciesOptions and getLureOptions deduplicate repeated
+     * values and return them sorted alphabetically for dashboard filter dropdowns.
+     */
     @Test
     void getSpeciesAndLureOptionsReturnSortedDistinctValues() {
         CatchLog c1 = new CatchLog("Walleye", 3.0, testUser);
