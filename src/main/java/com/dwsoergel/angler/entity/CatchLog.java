@@ -19,6 +19,8 @@ public class CatchLog {
     @GenericGenerator(name = "native", strategy = "native")
     private int id;
 
+    // TODO (V2): Replace free-form species string with a normalized species lookup table
+    // to keep species naming consistent across dashboard filters and statistics.
     private String species;
 
     private double weight;
@@ -26,6 +28,8 @@ public class CatchLog {
     @Column(name = "length_in")
     private double lengthIn;
 
+    // TODO (V2): Replace free-form lureUsed text with a relationship to TackleItem
+    // so catch logs reuse the angler's tackle box entries consistently.
     @Column(name = "lure_used")
     private String lureUsed;
 
